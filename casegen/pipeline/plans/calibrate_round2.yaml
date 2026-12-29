@@ -1,0 +1,17 @@
+# Calibration, round 2: the rest of RCA100's fault types, which needed new injectors; same rules as round 1.
+defaults: {baseline: 20m, duration: 5m, recovery: 3m}
+confirm: 3
+max_events: 6
+faults:
+  - {fault: rateLimiting, target: shipping}
+  - {fault: networkPolicyIsolation, target: payment}
+  - {fault: podCrashLoop, target: currency}
+  - {fault: podRestartFlapping, target: currency}
+  - {fault: podPendingUnschedulable, target: currency}
+  - {fault: threadExhaustion, target: cart}
+  - {fault: trafficHotspot, target: product-catalog}
+  - {fault: messageQueueBacklog, target: kafka}
+  - {fault: nodeMemoryOOM, target: rca-worker3}
+  - {fault: loadBalancerFailure, target: shipping}
+  - {fault: nullPointerException, target: ad}
+  - {fault: cpuDeadLoop, target: ad}

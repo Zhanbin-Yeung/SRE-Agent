@@ -1,0 +1,123 @@
+# Production, single-fault events: run together with produce_pair.yaml,
+#   ~/casegen/venv/bin/python produce.py run plans/produce_single.yaml plans/produce_pair.yaml
+# Every fault calibration confirmed (status: used in fault_catalog.yaml). Arms marked calibrated are the target and
+# intensity calibration confirmed; the others (another target from the catalog, or one ladder step stronger) are on
+# probation and drop out if they fail the gates.
+# Fault durations are sampled per event (a design choice, not taken from any evaluation set); nodeDown keeps its
+# catalog duration (3 min, before pods would be evicted).
+defaults: {baseline: 20m, duration: 5m, recovery: 3m}
+durations: {3m: 0.2, 5m: 0.35, 8m: 0.3, 12m: 0.15}
+target_events: 150
+per_fault_max: 9
+max_attempts: 300
+probation: 2
+seed: 20261023
+faults:
+- fault: paymentFailure
+  arms:
+  - {target: payment, value: 0.5, calibrated: true}
+  - {target: payment, value: 0.75}
+- fault: cpuStress
+  arms:
+  - {target: product-catalog, value: 4, calibrated: true}
+  - {target: currency, value: 4}
+  - {target: cart, value: 4}
+  - {target: frontend, value: 4}
+- fault: scaleDown
+  arms:
+  - {target: currency, value: 0, calibrated: true}
+  - {target: recommendation, value: 0}
+  - {target: ad, value: 0}
+  - {target: quote, value: 0}
+- fault: netDelay
+  arms:
+  - {target: currency, value: 200, calibrated: true}
+  - {target: cart, value: 200}
+  - {target: shipping, value: 200}
+  - {target: product-catalog, value: 200}
+  - {target: currency, value: 500}
+- fault: nodeCpuStress
+  arms:
+  - {target: rca-worker3, value: 2, calibrated: true}
+  - {target: rca-worker2, value: 2}
+  - {target: rca-worker, value: 2}
+  - {target: rca-worker3, value: 4}
+- fault: cartFailure
+  arms:
+  - {target: cart, value: 0.5, calibrated: true}
+  - {target: cart, value: 0.75}
+- fault: dbNetworkLatency
+  arms:
+  - {target: astronomy-db, value: 100, calibrated: true}
+  - {target: astronomy-db, value: 300}
+- fault: podFailure
+  arms:
+  - {target: product-catalog, value: true, calibrated: true}
+  - {target: currency, value: true}
+  - {target: shipping, value: true}
+- fault: productCatalogFailure
+  arms:
+  - {target: product-catalog, value: true, calibrated: true}
+- fault: cpuLimit
+  arms:
+  - {target: frontend, value: 100m, calibrated: true}
+  - {target: product-catalog, value: 100m}
+  - {target: frontend, value: 50m}
+- fault: netLoss
+  arms:
+  - {target: cart, value: 30, calibrated: true}
+  - {target: currency, value: 30}
+  - {target: product-catalog, value: 30}
+  - {target: cart, value: 60}
+- fault: valkeyFailure
+  arms:
+  - {target: valkey-cart, value: true, calibrated: true}
+- fault: emailMemoryLeak
+  arms:
+  - {target: email, value: 1000, calibrated: true}
+- fault: nodeDown
+  arms:
+  - {target: rca-worker2, value: true, calibrated: true}
+  - {target: rca-worker3, value: true}
+  - {target: rca-worker, value: true}
+- fault: productCatalogLockContention
+  arms:
+  - {target: product-catalog, value: true, calibrated: true}
+- fault: adFailure
+  arms:
+  - {target: ad, value: true, calibrated: true}
+- fault: intlShippingSlowdown
+  arms:
+  - {target: shipping, value: 5, calibrated: true}
+  - {target: shipping, value: 10}
+- fault: recommendationCacheFailure
+  arms:
+  - {target: recommendation, value: true, calibrated: true}
+- fault: loadGeneratorFloodHomepage
+  arms:
+  - {target: frontend, value: 100, calibrated: true}
+- fault: rateLimiting
+  arms:
+  - {target: shipping, value: true, calibrated: true}
+- fault: networkPolicyIsolation
+  arms:
+  - {target: payment, value: true, calibrated: true}
+- fault: podCrashLoop
+  arms:
+  - {target: currency, value: true, calibrated: true}
+  - {target: shipping, value: true}
+- fault: podRestartFlapping
+  arms:
+  - {target: currency, value: 30, calibrated: true}
+  - {target: product-catalog, value: 30}
+  - {target: currency, value: 15}
+- fault: podPendingUnschedulable
+  arms:
+  - {target: currency, value: "8", calibrated: true}
+  - {target: shipping, value: "8"}
+- fault: loadBalancerFailure
+  arms:
+  - {target: shipping, value: 9999, calibrated: true}
+- fault: nullPointerException
+  arms:
+  - {target: ad, value: true, calibrated: true}

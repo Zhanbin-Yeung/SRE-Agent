@@ -1,0 +1,6 @@
+# Case-generation pipeline (runs on the data-generation VM, Python 3.12).
+orjson==3.11.3
+zstandard==0.25.0
+pyarrow==22.0.0
+pandas==2.3.3
+pyyaml==6.0.3

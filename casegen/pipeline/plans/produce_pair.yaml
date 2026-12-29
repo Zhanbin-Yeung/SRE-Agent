@@ -1,0 +1,42 @@
+# Production, two-fault events (docs/pipeline.md, "Scheduling"): run together with produce_single.yaml.
+# The calibrated faults at their calibrated target and intensity, except nodeDown (its blast radius hides the other
+# fault, and its recovery is long). `ops`: the user-facing operations each fault visibly changed in its calibration
+# events (frontend operations on its propagation path, in at least half of them); overlap pairs need disjoint ops.
+kind: pair
+defaults: {baseline: 20m, duration: 5m, recovery: 5m}
+target_events: 50
+per_fault_max: 8
+max_attempts: 90
+fail_limit: 3
+first_max_recovery_s: 180
+seed: 20261024
+modes: {sequential: 0.5, overlap: 0.5}
+durations: {3m: 0.3, 5m: 0.4, 8m: 0.3}
+gap: [3, 8]        # sequential: minutes between the first fault's end and the second's start
+offset: [3, 5]     # overlap: minutes between the two starts (the first then lasts at least one more minute)
+faults:
+- {fault: paymentFailure, target: payment, value: 0.5, ops: ["POST /api/checkout"]}
+- {fault: cpuStress, target: product-catalog, value: 4, ops: ["GET /", "GET /api/cart", "GET /api/products/[productId]/index", "GET /api/recommendations", "POST /api/cart"]}
+- {fault: scaleDown, target: currency, value: 0, ops: ["POST /api/checkout"]}
+- {fault: netDelay, target: currency, value: 200, ops: ["POST /api/checkout"]}
+- {fault: nodeCpuStress, target: rca-worker3, value: 2, ops: ["GET /", "GET /api/cart", "GET /api/data", "GET /api/products/[productId]/index", "GET /api/recommendations"]}
+- {fault: cartFailure, target: cart, value: 0.5, ops: ["GET /api/cart", "POST /api/cart", "POST /api/checkout"]}
+- {fault: dbNetworkLatency, target: astronomy-db, value: 100, ops: ["GET /api/cart", "GET /api/products/[productId]/index", "GET /api/recommendations", "POST /api/checkout"]}
+- {fault: podFailure, target: product-catalog, value: true, ops: ["GET /api/cart", "GET /api/products/[productId]/index", "GET /api/recommendations", "POST /api/checkout"]}
+- {fault: productCatalogFailure, target: product-catalog, value: true, ops: ["GET /api/cart", "GET /api/products/[productId]/index", "GET /api/recommendations", "POST /api/checkout"]}
+- {fault: cpuLimit, target: frontend, value: 100m, ops: ["GET /", "GET /api/cart", "GET /api/data", "GET /api/products/[productId]/index"]}
+- {fault: netLoss, target: cart, value: 30, ops: ["GET", "GET /api/cart", "POST /api/cart"]}
+- {fault: valkeyFailure, target: valkey-cart, value: true, ops: ["GET", "GET /api/cart"]}
+- {fault: emailMemoryLeak, target: email, value: 1000, ops: ["POST /api/checkout"]}
+- {fault: productCatalogLockContention, target: product-catalog, value: true, ops: ["GET /", "GET /api/cart", "GET /api/data", "GET /api/products/[productId]/index", "GET /api/recommendations"]}
+- {fault: adFailure, target: ad, value: true, ops: ["GET /api/data"]}
+- {fault: intlShippingSlowdown, target: shipping, value: 5, ops: ["POST /api/checkout"]}
+- {fault: recommendationCacheFailure, target: recommendation, value: true, ops: ["GET /api/recommendations"]}
+- {fault: loadGeneratorFloodHomepage, target: frontend, value: 100, ops: ["GET /", "GET /api/cart", "GET /api/data"]}
+- {fault: rateLimiting, target: shipping, value: true, ops: ["POST /api/checkout"]}
+- {fault: networkPolicyIsolation, target: payment, value: true, ops: ["POST /api/checkout"]}
+- {fault: podCrashLoop, target: currency, value: true, ops: ["POST /api/checkout"]}
+- {fault: podRestartFlapping, target: currency, value: 30, ops: ["POST /api/checkout"]}
+- {fault: podPendingUnschedulable, target: currency, value: "8", ops: ["POST /api/checkout"]}
+- {fault: loadBalancerFailure, target: shipping, value: 9999, ops: ["POST /api/checkout"]}
+- {fault: nullPointerException, target: ad, value: true, ops: ["GET /api/data"]}

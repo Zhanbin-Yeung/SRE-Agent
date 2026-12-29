@@ -1,0 +1,30 @@
+case_id,run,fault_type,decision,note
+05b57997-154,1,network corrupt,drop,picks corruption out of loss: no counter it measures tells the two apart
+0efb9550-160,1,memory stress,drop,extra process plus a node memory release; never rules out cpu stress
+13ebf32d-216,1,jvm cpu,keep,"read: pod_processes stays 1 while CPU pins at 0.6 on every replica, which tells jvm cpu from an added stress process"
+18b8cf77-318,1,dns error,drop,outbound fan-out vanishing fits an egress network fault as well as DNS; no output names resolution
+2cce5582-215,1,jvm cpu,keep,"read: pod_processes 1, flat 0.60-core burn, memory not growing: inside the Java process, not a stressor or GC"
+3600f326-158,1,jvm gc,drop,searches logs for 'gc' before any output pointed to GC; the latency regime shift it concludes from does not single out jvm gc
+47fe21f6-167,1,jvm exception,keep,read: java.lang.Error headers match the failing GetAds calls minute by minute
+4fd42adb-327,1,memory stress,drop,"the 27-minute memory drain it rests on lies in the baseline, before the fault"
+54002a5c-155,1,memory stress,drop,"notes node memory does not single out the host, then concludes from a release after the window; cpu stress not ruled out"
+5a573d9d-212,1,network corrupt,drop,retransmission ladder at the 20 s / 60 s deadlines fits packet loss as well as corruption
+5c8eb611-200,1,network delay,keep,"read: only frontend->cart routes slow, every other dependency at baseline, cart's own processing fast"
+5d97906f-213,1,memory stress,drop,"the node memory jump it rests on starts before the fault and is a release, not consumption"
+6a9a1c00-210,1,jvm latency,keep,"read: arrivals logged normally and CPU/memory flat while GetAds runs past the deadline: method delay, not loss"
+74bd0298-209,1,jvm latency,keep,read: 17 minutes with no completing call rules out random packet loss; deterministic delay at the deadline
+7bdc4b83-164,1,jvm latency,keep,"read: 2575 of 2714 spans in a 494-504 ms band on one code path, not a uniform network delay"
+80cdc066-374,1,network corrupt,drop,transport timeouts on one route fit packet loss as well as corruption
+92e5a649-207,1,network corrupt,drop,packets-per-request inflation is a resend signature shared by loss and corruption
+aa100326-220,1,jvm latency,keep,read: bimodal 5 ms / exact 500 ms deadline with zero server errors tells a delayed method from loss or packet delay
+b06baad3-363,1,target port misconfig,keep,read: dials to the declared service port refused while every pod stays alive and unrestarted
+b78dafc3-312,1,network corrupt,drop,'Submitting the corrected diagnosis' reveals the pruned first answer
+cb5815ce-161,1,jvm cpu,keep,"read: one container process, flat CPU plateau, GC ruled out from logs and memory"
+d0ecec7e-381,1,target port misconfig,keep,read: refused in 0.2 ms at the ClusterIP with no server span while all pods keep a live process
+d9fb014e-206,1,jvm latency,keep,read: one RPC method uniformly at 500 ms while requests still enter and other responses stay fast
+df892932-168,1,jvm cpu,keep,"read: process count flat at 1 rules out an added stressor, memory shape rules out GC, stack-trace fragment at onset"
+e539dea4-322,1,code error,keep,"read: PlaceOrder enters and hangs with no callee span while some orders complete: a code path, not CPU starvation"
+ed40c5a3-324,1,network delay,keep,read: only the frontend-recommendation leg is slow while both ends' own spans are fast
+fc3737af-320,1,memory stress,keep,read: an extra process in each container with CPU flat rules out cpu stress; memory is the remaining resource
+fe4efdc8-364,1,dns error,keep,"read: 'lookup' errors only on checkoutservice-2's own client spans, callee healthy"
+ff15d32c-199,1,jvm gc,drop,"searches logs for 'gc' before any output pointed to GC; none found, and the rrt_max collapse it concludes from does not single out jvm gc"

@@ -1,0 +1,3 @@
+# veRL agent loops (actor_rollout_ref.rollout.agent.agent_loop_config_path): our episode loop, rca_agent/rl/rollout.py
+- name: rca_agent
+  _target_: rca_agent.rl.rollout.RCAAgentLoop

@@ -1,0 +1,9 @@
+# Relabel pairs (dpo/relabel.py) kept after reading each chosen side's reason: the reason supports the recorded type,
+# so the label follows the reason. Pairs whose reason fits both types or reads as the student's pick are left out.
+# One case.run of the AIOps2025 training days per line.
+c3f4fde9-330.r3
+ed40c5a3-324.r3
+bf022434-378.r2
+f0015bac-362.r2
+46fc7b93-360.r1
+9450018e-372.r3

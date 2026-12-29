@@ -1,0 +1,22 @@
+# Chaos Mesh 2.8.5 for the kind cluster.
+# - kind nodes run containerd (not docker), so chaos-daemon talks to containerd's socket.
+# - chaos-daemon (does the actual injection) runs only on app workers: faults never target the control-plane.
+# - controller and DNS server live on the control-plane with the other infrastructure.
+controllerManager:
+  replicaCount: 1
+  nodeSelector: {rca/role: observability}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+  nodeSelector: {rca/role: app}
+dnsServer:
+  create: true          # needed for DNSChaos (RCA100 dnsResolutionFailure, AIOps2025 dns error)
+  nodeSelector: {rca/role: observability}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+dashboard:
+  create: false         # experiments are applied as CRDs from scripts
+prometheus:
+  create: false

@@ -1,0 +1,244 @@
+case_id,run,fault_type,decision,note
+c006f88211ef,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c008043aab42,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c00a71f5a7ba,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c012265dfd66,1,networkDelay,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c01b1cb8e625,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c0463eccf2ec,1,networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c0540c0084bd,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c06e2b65582e,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c08e4673e9d1,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+c0ae9c96b9a4,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c0ccae5de2f3,1,networkPolicyIsolation,keep,solved before any feedback: no answer was shown
+c0d984d9100a,1,httpError5xx,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c0dc1b3570c5,1,rateLimiting,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c0e102d6b462,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c11577a98b57,1,rateLimiting,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c12fef5707b4,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c1331d79458a,1,memoryPressure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c15224582fee,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c17901c2280f,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c189b5b4e2f4,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c1900d7b04cc,1,redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c194bc2fcbf3,1,httpError5xx + networkPolicyIsolation,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c1bfb198ef3a,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c1d3fcbfc97c,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c1d68a4de6ab,1,memoryPressure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c1f4900fc663,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c1fb7bc048a0,1,rateLimiting + trafficSurge,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c2098f3b23f2,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c20d3f62f32e,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c214fb881bc2,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c22584996154,1,memoryPressure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c22cc427b02e,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c24fef34ccb6,1,slowResource + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c25caab762bb,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c26e33797fdf,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c27135454a8c,1,networkDelay + resourceLimitMisconfig,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c27ee2d89846,1,resourceLimitMisconfig,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c292900de6a5,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c293f0f9080d,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c2b55ad29a15,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c2e0576f2841,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c2e63f3d5573,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c2e96a1080f2,1,loadBalancerFailure,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c2ee074920c7,1,loadBalancerFailure + podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c2fee322479c,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+c32007620632,1,cpuFullLoad + networkPolicyIsolation,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c32d6513b812,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c3524f60cef8,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c365b9243862,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c381815e0c5d,1,dbNetworkLatency,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c385d1874f15,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c38fe387d439,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c3989e4e38f2,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c3a591485144,1,cacheBreakdown,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c3aa3d67e7de,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c3aebd962eef,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c3badb7a6cdf,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c3bca91c4a11,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c3c180e3c60d,1,trafficSurge,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c3c90a4832c3,1,resourceLimitMisconfig,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c3d1be1bd139,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c3d1e7bc9c13,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c3d34ef75606,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c3fb4e2d2ca6,1,memoryPressure,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c424ba762b85,1,redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c426d1d742f7,1,redisUnavailable + dbNetworkLatency,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c43515f941f2,1,nullPointerException + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c43f3387db68,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c44635b9c000,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c449b3ffc867,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c45583f0e195,1,memoryPressure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c4616c782740,1,httpError5xx,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c462fffd40e8,1,nullPointerException + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c4773de3e2f4,1,trafficSurge + podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c47d499a61a7,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c4d2f5bd6317,1,rateLimiting + trafficSurge,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c4d7a120ca0a,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c4decc99aa32,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c4e24f43f44a,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c4ec0b34152e,1,resourceLimitMisconfig,keep,solved before any feedback: no answer was shown
+c520f13e7e81,1,memoryPressure,keep,solved before any feedback: no answer was shown
+c5238c5ddd50,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c549b794571c,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c57161630ffd,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+c5748351da70,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c58d188a5862,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c59ecace3055,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c5a969b52cc0,1,cacheBreakdown,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c5d61589af0b,1,cpuFullLoad + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c5d84fde5c0f,1,rateLimiting + memoryPressure,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c5e404615a57,1,trafficSurge + podRestartFlapping,keep,solved before any feedback: no answer was shown
+c5e6af9596d0,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c6087ad153c8,1,rateLimiting,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c60f96186692,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c6799f00cf28,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c67c0d187d82,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c67f6ae1ac45,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c67ff0bf0647,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c6915dbad398,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c692d57e3b14,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c6b3bde8d092,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c6d307bf52c2,1,memoryPressure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c6d5eedf9c03,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c6ef344331af,1,nullPointerException + podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c6ef43eb805f,1,dbNetworkLatency,keep,solved before any feedback: no answer was shown
+c6f555adf37b,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c6f60cf22903,1,networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c726b625daf0,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c7643764eda1,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c769a23b7c43,1,redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c77ab1d0beae,1,rateLimiting,keep,solved before any feedback: no answer was shown
+c78402d78916,1,networkLoss,keep,solved before any feedback: no answer was shown
+c79c478a7194,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c7a477af7bb1,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c7aed960be0a,1,networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c7b940014df2,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c7c9cd98ee53,1,slowResource + replicaScaleDown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c7ce3af7c86e,1,podRestartFlapping,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c7e006189ce7,1,nullPointerException + memoryPressure,keep,solved before any feedback: no answer was shown
+c8024480bdd8,1,podFailure,keep,solved before any feedback: no answer was shown
+c8062f887f52,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c8127d1eb1fa,1,resourceLimitMisconfig,keep,solved before any feedback: no answer was shown
+c8245adbaa75,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c84097a99359,1,httpError5xx + networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c8479e87dce6,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c84968529e54,1,nodeCpuHigh + codeDefect,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c87315e85466,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c87c3bdba354,1,httpError5xx,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c87e768bf5e7,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c89d083df645,1,trafficSurge,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c8a9808a8a98,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c8ba00fab22c,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c8e09add10b6,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c8e93bb42773,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c8eb37c534ca,1,rateLimiting,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c912e7299467,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c926bcfaf0c1,1,httpError5xx + networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c92c57a925c5,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+c9311efce2a5,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c931fe4e2c3f,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c945244c634a,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c95c34cf5ed1,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c960d5fac2d2,1,redisUnavailable,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c97bd744a5e3,1,loadBalancerFailure + networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c9a4fe4820bb,1,networkLoss,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c9abf78ff262,1,loadBalancerFailure + podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c9b28b367c5a,1,rateLimiting + memoryPressure,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+c9b67d7ab98c,1,slowResource,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c9c2df6ccc2d,1,loadBalancerFailure + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+c9cc5dc5e83d,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+c9d19047a7d1,1,nullPointerException + podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+c9d9f404c847,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca128cc78ecb,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca260b649d98,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+ca31a61bb6eb,1,loadBalancerFailure + networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca439149ae3c,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ca44a6071df3,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca5bd1656dfd,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca67a5220193,1,nullPointerException + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ca6c6f2769cc,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ca76eae3e39d,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ca7a5b97b479,1,trafficSurge + rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ca93071fb1e7,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+caa188e2834d,1,slowResource + redisUnavailable,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+cab3315eb4c4,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cac86bfb9a79,1,loadBalancerFailure,keep,solved before any feedback: no answer was shown
+cad2a08a6814,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cad671f05934,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cae3ecf5e6c5,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+caf98ee956c8,1,rateLimiting,keep,solved before any feedback: no answer was shown
+cb0d634ccaac,1,resourceLimitMisconfig,keep,solved before any feedback: no answer was shown
+cb0e8154f8cf,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cb2001ec2057,1,loadBalancerFailure,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cb35c05ba0d0,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cb625339ab7f,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cb6ff50a944f,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cb7c3926c9fc,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cb9bb2ff2f6a,1,trafficSurge + rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cbb3c5e13141,1,redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cbbe21d5e3f9,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cbc1758fba69,1,trafficSurge,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cbcab21ce53a,1,cacheBreakdown,keep,solved before any feedback: no answer was shown
+cbd396d86b43,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cbdfcd87fe83,1,loadBalancerFailure + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cbe78dc822c0,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cbf7284471d0,1,networkPolicyIsolation,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cbf7c43f93ff,1,networkDelay,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+cbfa49a74401,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cbfb919a4d1e,1,memoryPressure,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+cc0fea3e37a4,1,networkDelay + memoryPressure,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cc1cee57044f,1,networkPolicyIsolation,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cc67d11fd26b,1,rateLimiting,keep,solved before any feedback: no answer was shown
+cc7631718f1b,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cc7c7d1b63b2,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cc931209c370,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cca5480a3a52,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ccd9d7729c1e,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ccea7179a99d,1,redisUnavailable,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cd0c57a52b0c,1,podRestartFlapping,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd1555512be6,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd1814c461f6,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd2e6b2bd6c2,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+cd30626e74d5,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+cd34b27f90a0,1,loadBalancerFailure,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd3e109910a1,1,redisUnavailable + dbNetworkLatency,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd4bad4c8d55,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd500fcabeb3,1,redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd5838716917,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+cd590b2cfead,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd700005f464,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd8b67f17ea7,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd8d3b5a95aa,1,httpError5xx + redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cd8e7d505bcf,1,httpError5xx,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cd945373678d,1,cacheBreakdown,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+cd99a187e963,1,memoryPressure,keep,solved before any feedback: no answer was shown
+cdb680f50a5d,1,networkPolicyIsolation,keep,solved before any feedback: no answer was shown
+cdb90c620292,1,loadBalancerFailure,keep,solved before any feedback: no answer was shown
+cdcfc94a4224,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cdd78d4423e7,1,networkPolicyIsolation,keep,solved before any feedback: no answer was shown
+cdd795b16706,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cddcf65da516,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cdfc54c081e1,1,cpuFullLoad + redisUnavailable,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ce0e1cb671f9,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ce3ce8b6a127,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ce4e01c35b1b,1,podRestartFlapping,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+ce551e25f534,1,redisUnavailable,keep,solved before any feedback: no answer was shown
+ce627992edf6,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ce831ad5790d,1,podRestartFlapping,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+ce9d67fcd3dc,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ceb010a7d5f4,1,redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+ced06953ea76,1,cacheBreakdown,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cf0368878961,1,httpError5xx,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cf06349f733c,1,rateLimiting,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cf1cce6f109f,1,httpError5xx + podFailure,drop,"after the feedback it writes of a 'corrected' diagnosis, which reveals the pruned submission"
+cf26b04e2e88,1,trafficSurge,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cf4a4e2b9f6b,1,loadBalancerFailure + redisUnavailable,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cf550e44b4ac,1,redisUnavailable,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cf6f4615b7cf,1,rateLimiting,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cfaa5e4d4b7b,1,memoryPressure,keep,solved before any feedback: no answer was shown
+cfbaa9932a27,1,rateLimiting,keep,Jev keep; no early type words; no reference to the pruned turns (scanned)
+cfdd6e1ca17a,1,slowResource + replicaScaleDown,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"
+cfe14fca1ec9,1,cacheBreakdown,keep,not read in full: no early type words and no reference to the pruned turns (scanned)
+cff8e1af8c1d,1,networkLoss,keep,"read: after the double-check a measurement tells the type from its neighbours (latency ladder, where the 429 sits, outside kill vs own resources), then it concludes"

@@ -1,0 +1,18 @@
+# DPO held-out cases (dpo/pairs.py): dataset case_id
+aiops2025 e0a261ce-171
+casegen c05f87b6b4da
+casegen c0b978394d64
+casegen c0d4512da79f
+casegen c0d53e273543
+casegen c1e5b02af0fe
+casegen c2bd2307a65d
+casegen c89c61dec055
+casegen c969c20c4654
+casegen c9b2af08048c
+casegen ca089c3a6491
+casegen ca7a5b97b479
+casegen cc2340ae9669
+casegen ccbfba12ed2d
+casegen cd8d3b5a95aa
+casegen cdb90c620292
+casegen cefc49af4a53

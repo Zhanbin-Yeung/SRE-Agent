@@ -1,0 +1,126 @@
+# Overrides for the opentelemetry-demo Helm chart (chart 0.42.4 / demo 3.1.0).
+# Placement: application + middleware on app workers (fault targets, label rca/role=app); load generator, flagd and
+# the observability backends on the control-plane (never fault targets). The collector is a DaemonSet on all nodes.
+# Memory limits raised where the chart defaults sat at 80-104% under 20 simulated users (two Java services were
+# OOMKilled during normal operation, which would pollute baselines).
+
+default:
+  schedulingRules:
+    nodeSelector: {rca/role: app}
+
+components:
+  # GenAI demo parts are not in RCA100's OTel Demo; disabled to keep the service set comparable.
+  agent: {enabled: false}
+  chatbot: {enabled: false}
+  mcp: {enabled: false}
+  telemetry-docs: {enabled: false}
+  opamp-server: {enabled: false}
+
+  ad:
+    resources: {limits: {memory: 600Mi}}               # default 300Mi: OOMKilled at 20 users
+  fraud-detection:
+    resources: {limits: {memory: 600Mi}}               # default 300Mi: OOMKilled at 20 users
+  accounting:
+    resources: {limits: {memory: 320Mi}}               # default 160Mi: 90% used
+  kafka:
+    resources: {limits: {memory: 1000Mi}}              # default 700Mi: 83% used (heap is fixed at 400M)
+    # The log dir gets its own emptyDir so that Chaos Mesh IOChaos (diskIOHigh) can slow its file operations;
+    # IOChaos needs a mounted volume, and kafka otherwise writes into the container's root filesystem.
+    mountedEmptyDirs:
+      - {name: kafka-logs, mountPath: /tmp/kafka-logs}
+  # Go services shipped with GOMEMLIMIT=16MiB / 32Mi limit: GC ran almost continuously at 50 users and
+  # product-page p95 jumped 54ms -> 500ms (83% of slow-span time inside product-catalog itself).
+  product-catalog:
+    resources: {limits: {memory: 128Mi}}
+    envOverrides:
+      - {name: GOMEMLIMIT, value: 100MiB}
+      # opamp-server is disabled but the chart still sets its address; product-catalog then logged a DNS error
+      # every minute. An empty endpoint turns the OpAMP client off (src/product-catalog/opamp.go).
+      - {name: OPAMP_SERVER_ENDPOINT, value: ""}
+  cart:
+    envOverrides:
+      - {name: OPAMP_SERVER_ENDPOINT, value: ""}   # same as product-catalog (Program.cs skips OpAMP when empty)
+    # No readiness probe (like every service in the chart). One was tried on 2026-10-21 for the failedReadinessProbe
+    # fault and removed: cart sometimes takes > 5 s to accept a connection, so the probe kept emitting Unhealthy
+    # Warnings into every case, and readiness loss did not affect users anyway (gRPC keeps its connections).
+  checkout:
+    resources: {limits: {memory: 128Mi}}
+    envOverrides:
+      - {name: GOMEMLIMIT, value: 100MiB}
+  astronomy-db:
+    resources: {limits: {memory: 300Mi}}               # default 100Mi: Postgres OOMKilled at 150 users -> cascading 500s
+
+  load-generator:
+    schedulingRules:
+      nodeSelector: {rca/role: observability}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    envOverrides:
+      # Two headless-Chrome users alone used ~2 CPU and saturated the control-plane; HTTP users only.
+      - {name: LOCUST_BROWSER_TRAFFIC_ENABLED, value: "false"}
+      # Steady load chosen by the load-ramp experiments (~21 req/s, ~76 checkouts/min, worker CPU <=25% of cap).
+      # Set here instead of changing users at runtime (Locust got stuck lowering the count).
+      - {name: LOCUST_USERS, value: "100"}
+      - {name: LOCUST_SPAWN_RATE, value: "5"}
+    # locustfile with the ask_agent task removed (agent is disabled); built by 03_deploy_otel_demo.sh
+    mountedConfigMaps:
+      - name: locustfile
+        mountPath: /usr/src/app/locustfile.py
+        subPath: locustfile.py
+        existingConfigMap: load-generator-locustfile
+
+  flagd:
+    schedulingRules:
+      nodeSelector: {rca/role: observability}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    resources: {limits: {memory: 150Mi}}               # default 75Mi: 75% used
+
+opentelemetry-collector:
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+  presets:
+    clusterMetrics: {enabled: false}   # collected once by rca-recorder instead of by every agent
+  config:
+    receivers:
+      kubeletstats:
+        # kind's kubelet serving certificates are self-signed without IP SANs; without this every scrape fails
+        # (x509: cannot validate certificate ... doesn't contain any IP SANs) and pod/container/node usage is lost.
+        insecure_skip_verify: true
+    processors:
+      # hostmetrics (and other node-scoped receivers) carry no node identity; add the agent's node name where missing.
+      resource/node:
+        attributes:
+          - {key: k8s.node.name, value: "${env:K8S_NODE_NAME}", action: insert}
+    exporters:
+      # Every signal is also copied to rca-recorder (infra/recorder), which writes it to files.
+      otlp_grpc/recorder: {endpoint: "rca-recorder:4317", tls: {insecure: true}, sending_queue: {batch: {}}}
+    service:
+      pipelines:
+        traces: {exporters: [otlp_grpc/jaeger, debug, span_metrics, otlp_grpc/recorder]}
+        metrics:
+          processors: [k8s_attributes, memory_limiter, resource_detection, resource, resource/node]
+          exporters: [otlp_http/prometheus, debug, otlp_grpc/recorder]
+        logs: {exporters: [opensearch, debug, otlp_grpc/recorder]}
+
+jaeger:
+  jaeger:
+    nodeSelector: {rca/role: observability}
+    tolerations:
+      - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    resources: {limits: {memory: 1200Mi}}              # default 600Mi; in-memory trace store grows with load
+
+prometheus:
+  server:
+    nodeSelector: {rca/role: observability}
+    tolerations:
+      - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    resources: {limits: {memory: 1Gi}}                 # default 400Mi: 81% used, grows with retained series
+
+grafana: {enabled: false}   # dashboards not needed; data is exported from the backends
+
+opensearch:
+  nodeSelector: {rca/role: observability}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+  resources: {limits: {memory: 1500Mi}}                # default 1100Mi: 84% used

@@ -1,0 +1,8 @@
+# main environment: data layer, agent, scoring, collection, SFT assembly, tests
+duckdb>=1.1
+numpy>=2.0
+pandas>=2.2
+requests>=2.31
+pytest>=8.0
+# serving the student, SFT, DPO and token counts run in a separate environment: requirements-train.txt
+# RL runs in its own veRL environment: scripts/setup_rl_env.sh

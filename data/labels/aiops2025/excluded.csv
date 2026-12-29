@@ -1,0 +1,40 @@
+uuid,start_time,bj_date,split,fault_type,instance,code,reason
+d44478e6-328,2025-06-17T09:10:41Z,06-17,train,dns error,"""checkoutservice-0""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+68bbf4fd-332,2025-06-17T13:10:47Z,06-17,train,dns error,"""checkoutservice-0""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+e1562aa2-335,2025-06-17T16:10:02Z,06-18,train,dns error,"""checkoutservice-2""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+fb20d6d2-350,2025-06-18T07:10:16Z,06-18,train,dns error,"""checkoutservice-2""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+d6b961d4-587,2025-06-28T04:10:14Z,06-28,val,dns error,"""checkoutservice-2""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+6dee3cf4-590,2025-06-28T07:10:22Z,06-28,val,dns error,"""checkoutservice-1""",idle_pod,DNS 故障注入到没有流量的 checkout pod（基线期请求数为空、收包为 0），注入不可能产生影响；标注证据 0 条可复现
+a0d5329b-489,2025-06-24T02:10:12Z,06-24,val,dns error,"""checkoutservice""",no_effect_dns,service 级 DNS 故障，checkout 的错误数、错误日志均无变化；标注证据 0 条可复现
+3f4b31ee-402,2025-06-20T11:10:25Z,06-20,train,node cpu stress,"""aiops-k8s-06""",no_effect_node_cpu,节点 CPU 压力未生效：目标节点 CPU 全程不变（最高只比基线高 <5 个百分点），其余 18 例均升到 ~95%；5 例集中在 06-20 11:00Z 至 06-24 05:00Z 连续出现
+f9b9169c-407,2025-06-20T16:10:01Z,06-21,train,node cpu stress,"""aiops-k8s-07""",no_effect_node_cpu,节点 CPU 压力未生效：目标节点 CPU 全程不变（最高只比基线高 <5 个百分点），其余 18 例均升到 ~95%；5 例集中在 06-20 11:00Z 至 06-24 05:00Z 连续出现
+e909315f-411,2025-06-20T20:10:06Z,06-21,train,node cpu stress,"""aiops-k8s-03""",no_effect_node_cpu,节点 CPU 压力未生效：目标节点 CPU 全程不变（最高只比基线高 <5 个百分点），其余 18 例均升到 ~95%；5 例集中在 06-20 11:00Z 至 06-24 05:00Z 连续出现
+7d463806-423,2025-06-21T08:10:18Z,06-21,train,node cpu stress,"""aiops-k8s-01""",no_effect_node_cpu,节点 CPU 压力未生效：目标节点 CPU 全程不变（最高只比基线高 <5 个百分点），其余 18 例均升到 ~95%；5 例集中在 06-20 11:00Z 至 06-24 05:00Z 连续出现
+d3691ad9-492,2025-06-24T05:10:17Z,06-24,val,node cpu stress,"""aiops-k8s-04""",no_effect_node_cpu,节点 CPU 压力未生效：目标节点 CPU 全程不变（最高只比基线高 <5 个百分点），其余 18 例均升到 ~95%；5 例集中在 06-20 11:00Z 至 06-24 05:00Z 连续出现
+21aa302f-132,2025-06-07T22:10:12Z,06-08,train,node memory stress,"""aiops-k8s-07""",no_effect_node_mem,节点内存压力未生效：内存使用率全程不变，标注证据 0 条可复现
+d9eb1e98-410,2025-06-20T19:10:05Z,06-21,train,node memory stress,"""aiops-k8s-06""",no_effect_node_mem,节点内存压力未生效：内存使用率全程不变，标注证据 0 条可复现
+a6536c80-576,2025-06-27T17:10:03Z,06-28,val,node memory stress,"""aiops-k8s-05""",no_effect_node_mem,节点内存压力未生效：内存使用率全程不变，标注证据 0 条可复现
+6a9c8dc7-498,2025-06-24T11:10:40Z,06-24,val,node disk fill,"""aiops-k8s-06""",no_effect_disk,磁盘写满未生效：文件系统使用率全程 71.6% 不变（其余 20 例升到 90–99%）；标注证据还写成了内存指标
+7db04792-496,2025-06-24T09:10:37Z,06-24,val,pod failure,"[""tidb-tikv-0"", ""tidb-tikv""]",no_effect_tikv,TiKV pod failure 期间 server_is_up 与 store_up_count 不变、PD 未报 store down，标注证据 0 条可复现
+0a373d08-149,2025-06-08T15:10:57Z,06-08,train,jvm exception,"""adservice""",missing_data,故障窗口内日志与链路全部缺失，JVM 异常只能从日志判断；唯一的标注证据（网络包数）未复现
+36937f85-134,2025-06-08T00:10:15Z,06-08,train,jvm latency,"[""adservice-1""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+cc3b1830-139,2025-06-08T05:10:24Z,06-08,train,jvm gc,"[""adservice-2""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+9a257bd5-150,2025-06-08T16:10:02Z,06-09,train,jvm latency,"""adservice""",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+168cdf19-153,2025-06-08T19:10:07Z,06-09,train,jvm gc,"""adservice""",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+578fce7c-166,2025-06-09T08:10:40Z,06-09,train,jvm gc,"[""adservice-2""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+a0761b38-172,2025-06-09T14:11:10Z,06-09,train,jvm latency,"""adservice""",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+6892c835-177,2025-06-09T20:10:20Z,06-10,train,jvm gc,"""adservice""",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+fb327034-184,2025-06-10T03:10:34Z,06-10,train,jvm exception,"[""adservice-1""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+6a643823-196,2025-06-10T15:11:01Z,06-10,train,jvm latency,"[""adservice-2""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+bdc8184e-246,2025-06-12T18:10:05Z,06-13,train,jvm latency,"[""adservice-0""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+f35a1832-257,2025-06-13T05:10:48Z,06-13,train,jvm latency,"[""adservice-0""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+d0c7cd07-267,2025-06-13T15:11:27Z,06-13,train,jvm exception,"[""adservice-2""]",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+dac96ecf-483,2025-06-23T20:10:06Z,06-24,val,memory stress,"""adservice-1""",no_effect_after_scrub,去掉注入签名后，目标实体上的 CPU、耗时（两个方向）、报错、异常日志、进程数、请求量以及调用方链路都在正常波动范围内；原本只能靠签名（规则名、Injected error）判断
+192019ef-486,2025-06-23T23:10:09Z,06-24,val,cpu stress,"""currencyservice-1""",no_effect_cpu_stress,CPU 压力未生效：目标 pod 的 CPU 全程 0–0.01、进程数不变、耗时不变
+1c4a277a-491,2025-06-24T04:10:16Z,06-24,val,network delay,"[""recommendationservice"", ""productcatalogservice""]",no_effect_net_delay,网络延迟未生效：recommendation 调用 productcatalog 的链路耗时故障前后都是中位数 2.9 ms、p95 4.3 ms
+328b39df-485,2025-06-23T22:10:08Z,06-24,val,dns error,"""checkoutservice""",no_effect_dns,DNS 故障无可见影响：故障窗口内 checkoutservice 只有 1 分钟出现 12 次报错（正常时期也有这种单点），没有任何错误日志和出错的 span
+aa53ee7c-259,2025-06-13T07:10:53Z,06-13,train,jvm latency,"[""adservice-0""]",preexisting_anomaly,注入无可见影响：注入工具日志显示注入在开始后 0.9 分钟才发生，但 adservice-0 在开始前 9 分钟就已变慢（平均耗时 1.7→4.5 ms、最大耗时 3.5→39.5 ms），起因与注入无关；故障窗口内没有进一步变化。保留会让模型凭一个无关的异常答对
+b1affa2a-424,2025-06-21T09:10:19Z,06-21,train,node memory stress,"""aiops-k8s-08""",no_effect_node_mem,节点内存压力无可见影响：内存使用率在开始前 2 分钟从 0.79 降到 0.62，之后缓慢上升，与正常时期的涨幅相同；没有一分钟尖峰，CPU、磁盘也不变
+e7648f7d-490,2025-06-24T03:10:14Z,06-24,val,node memory stress,"""aiops-k8s-05""",no_effect_node_mem,节点内存压力无可见影响：内存使用率全程 0.23–0.25；只有第 2 分钟磁盘读和 CPU 各有一个单点
+17ed37a5-494,2025-06-24T07:10:36Z,06-24,val,pod failure,"[""tidb-tikv-0"", ""tidb-tikv""]",no_effect_tikv,TiKV pod failure 无可见影响：tidb-tikv 指标没有中断或变化，PD 的 down-peer、leader 数量不变
+9ce187ea-493,2025-06-24T06:10:34Z,06-24,val,pod failure,"[""tidb-tikv-0"", ""tidb-tikv""]",no_effect_tikv,TiKV pod failure 无可见影响：tidb-tikv 指标没有中断或变化，PD 的 down-peer、leader 数量不变

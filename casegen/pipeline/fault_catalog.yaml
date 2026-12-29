@@ -1,0 +1,679 @@
+# Fault catalog (docs/pipeline.md, "Fault catalog"). One entry per fault this environment was tried with.
+#
+#   status            used: calibration confirmed a target and intensity, production injects it (plans/produce_*.yaml)
+#                     rejected: calibrated, but no intensity gives a clean, user-visible fault (reason beside it)
+#                     infeasible: cannot be injected cleanly in this environment (reason beside it)
+#                     negative_test: kept to check that the gates reject an injection that does not take effect
+#   injector          flagd | chaos-mesh | scale | resources | node-pause | node-stress (rca_pipeline/faults.py)
+#   level             root-cause level: service | pod | deployment | node
+#   targets           where it can be injected (service / deployment name, or node name); the first is the default
+#   ladder            intensities from weak to strong; calibrate.py searches it
+#   duration_s / recovery_s   override the plan defaults (e.g. a node pause must stay below pod eviction, 300 s)
+#   fault_type        RCA100 three-level taxonomy (l3 outside RCA100 where it has no such type; rca100 = nearest)
+#   expected_signals  G1: the direct fingerprint, as KPI shifts ({service} {pod} {node} are filled in) or as span
+#                     status text
+#   root_kpis         G2 / G4: metric[:up|down][@callers]. Evaluated on the root entity, its services, their
+#                     operations and pods; @callers = on the services that call the root (a network fault or an
+#                     uninstrumented datastore only shows up in its callers' latency and errors)
+#   expected_side_effects  G6: consequences that are part of the fault: restart, oom, not_ready, replaced_pod,
+#                     warning_event, telemetry_gap (a frozen node sends nothing)
+#   restart_after     flagd faults whose effect stays in the process (leaks): restart the service after reverting
+
+# ------------------------------------------------------------------ flagd (OTel Demo feature flags)
+
+paymentFailure:
+  status: used
+  injector: flagd
+  flag: paymentFailure            # value = probability that one Charge call throws (src/payment/charge.js)
+  level: service
+  targets: [payment]
+  ladder: [0.1, 0.25, 0.5, 0.75, 1]
+  fault_type: {l1: 依赖, l2: 依赖不可用, l3: httpError5xx}
+  synonyms: [payment failure, charge error, invalid token, payment service error, 5xx, application error,
+             支付失败, 扣款失败, 支付服务报错]
+  expected_signals:
+    - {entity: "operation:payment::oteldemo.PaymentService/Charge", metric: error_rate}
+    - {source: spans, service: payment, status_message: "Invalid token"}
+  root_kpis: [error_rate, error_count]
+  expected_side_effects: []
+  recovery_s: 180
+
+cartFailure:
+  status: used
+  injector: flagd
+  flag: cartFailure               # with this probability EmptyCart uses a Valkey store at "badhost:1234"
+  level: service                  # (Program.cs): the call hangs on the connection (p95 38 s at 0.5), checkout
+  targets: [cart]                 # waits, and the entry answers 504. Few spans end in an error.
+  ladder: [0.1, 0.25, 0.5, 0.75, 1]
+  fault_type: {l1: 依赖, l2: 依赖不可用, l3: redisUnavailable}
+  synonyms: [cart storage unavailable, can't access cart storage, redis connection failure, cache unreachable,
+             timeout, 购物车存储不可用, 缓存连接失败, 清空购物车超时]
+  expected_signals:               # a hung call only becomes a span when it ends: in the data the call count drops
+    - {entity: "operation:cart::POST /oteldemo.CartService/EmptyCart", metric: request_count, direction: down}
+  root_kpis: ["request_count:down", p95_latency_ms, "p95_latency_ms@callers", error_rate]
+  expected_side_effects: []
+  recovery_s: 180
+  restart_after: true             # cart keeps retrying the badhost connections after the flag is off: without a
+                                  # restart every injection leaves it slower (GetCart calls stuck for seconds, 504s)
+
+adFailure:
+  status: used
+  injector: flagd
+  flag: adFailure                 # GetAds throws UNAVAILABLE on 1 in 10 requests (AdService.java)
+  level: service
+  targets: [ad]
+  ladder: [true]
+  fault_type: {l1: 依赖, l2: 依赖不可用, l3: httpError5xx}
+  synonyms: [ad service error, unavailable, grpc unavailable, 广告服务报错, 广告服务不可用]
+  expected_signals:
+    - {entity: "operation:ad::oteldemo.AdService/GetAds", metric: error_rate}
+  root_kpis: [error_rate, error_count]
+  expected_side_effects: []
+  recovery_s: 180
+
+productCatalogFailure:
+  status: used
+  injector: flagd
+  flag: productCatalogFailure     # GetProduct fails for one product id only (targeting rule)
+  targeting_on: {"if": [{"==": [{"var": "product_id"}, "OLJCESPC7Z"]}, "on", "off"]}
+  confirm_context: {product_id: OLJCESPC7Z}
+  level: service
+  targets: [product-catalog]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 代码缺陷, l3: codeDefect}
+  synonyms: [code defect, bug, product catalog failure, get product error, 代码缺陷, 商品查询失败]
+  expected_signals:
+    - {entity: "operation:product-catalog::oteldemo.ProductCatalogService/GetProduct", metric: error_rate}
+    - {source: spans, service: product-catalog, status_message: "Product Catalog Fail"}
+  root_kpis: [error_rate, error_count]
+  expected_side_effects: []
+  recovery_s: 180
+
+emailMemoryLeak:
+  status: used
+  injector: flagd
+  flag: emailMemoryLeak           # each confirmation e-mail leaks value x a fixed buffer (email_server.rb)
+  restart_after: true
+  level: service
+  targets: [email]
+  ladder: [10, 100, 1000, 10000]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: memoryPressure}
+  synonyms: [memory leak, memory pressure, high memory, oom, 内存泄漏, 内存压力, 内存占用高]
+  expected_signals:               # a strong leak OOM-kills the container before memory can build up (1000x)
+    - any_of:
+        - {entity: "{pod}", metric: memory_working_set_bytes}
+        - {entity: "{pod}", metric: restarts}
+  root_kpis: [memory_working_set_bytes, memory_utilization, restarts, "ready:down", p95_latency_ms]
+  expected_side_effects: [restart, oom, warning_event]   # an OOM kill is followed by a BackOff Warning
+  recovery_s: 600
+
+adManualGc:
+  status: rejected                # every strength strong enough to be seen also OOM-kills ad (an unexpected
+                                  # side effect)
+  injector: flagd
+  flag: adManualGc                # GetAds triggers a full GC on every request (AdService.java)
+  level: service
+  targets: [ad]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: fullGC}
+  synonyms: [full gc, garbage collection, gc pause, jvm gc, 垃圾回收, 频繁 GC]
+  expected_signals:
+    - {entity: "service:ad", metric: jvm_gc_time_ms_per_min}
+  root_kpis: [jvm_gc_time_ms_per_min, jvm_gc_count_per_min, p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+adHighCpu:
+  status: rejected                # no user-visible effect at any ladder step
+  injector: flagd
+  flag: adHighCpu                 # GetAds spins the CPU (AdService.java)
+  level: service
+  targets: [ad]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: cpuFullLoad}
+  synonyms: [high cpu, cpu saturation, cpu load, busy loop, CPU 打满, CPU 使用率高]
+  expected_signals:
+    - {entity: "{pod}", metric: cpu_cores}
+  root_kpis: [cpu_cores, jvm_cpu_utilization, p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+recommendationCacheFailure:
+  status: used
+  injector: flagd
+  flag: recommendationCacheFailure   # the product-id cache grows on every miss (recommendation_server.py)
+  restart_after: true
+  level: service
+  targets: [recommendation]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: cacheBreakdown}
+  synonyms: [cache failure, cache leak, cache miss, 缓存失效, 缓存泄漏, 缓存击穿]
+  expected_signals:
+    - any_of:
+        - {entity: "{pod}", metric: memory_working_set_bytes}
+        - {entity: "{pod}", metric: restarts}
+  root_kpis: [memory_working_set_bytes, restarts, "ready:down", p95_latency_ms, avg_latency_ms, cpu_cores]
+  expected_side_effects: [restart, oom, warning_event]   # an OOM kill is followed by a BackOff Warning
+  recovery_s: 600
+
+productCatalogLockContention:
+  status: used
+  injector: flagd
+  flag: productCatalogLockContention   # GetProduct holds a database lock (product-catalog/main.go)
+  level: service
+  targets: [product-catalog]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: slowSQL}
+  synonyms: [slow sql, lock contention, database lock, slow query, 慢 SQL, 锁竞争, 数据库锁]
+  expected_signals:
+    - {entity: "service:product-catalog", metric: p95_latency_ms}
+  root_kpis: [p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+intlShippingSlowdown:
+  status: used
+  injector: flagd
+  flag: intlShippingSlowdown      # ship-order sleeps value seconds for non-US addresses (shipping_service.rs)
+  level: service
+  targets: [shipping]
+  ladder: [5, 10]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: slowResource}
+  synonyms: [slow shipping, slow response, latency, 发货慢, 接口变慢, 响应慢]
+  expected_signals:
+    - {entity: "operation:shipping::POST /ship-order", metric: p95_latency_ms}
+  root_kpis: [p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+failedReadinessProbe:
+  status: rejected                # no user-visible effect (keep-alive gRPC connections ignore readiness)
+  injector: flagd
+  flag: failedReadinessProbe      # cart's readiness check fails: the pod leaves the Service endpoints, no restart
+  level: pod
+  targets: [cart]
+  ladder: [true]
+  fault_type: {l1: 基础设施, l2: 负载均衡, l3: readinessProbeFailure, rca100: podRestartFlapping}
+  synonyms: [readiness probe failure, pod not ready, unhealthy, no endpoints, 就绪探针失败, pod 未就绪]
+  expected_signals:
+    - {entity: "{pod}", metric: ready, direction: down}
+  root_kpis: ["ready:down", "request_count:down", "error_rate@callers"]
+  expected_side_effects: [not_ready, warning_event]
+  recovery_s: 180
+
+loadGeneratorFloodHomepage:
+  status: used
+  injector: flagd
+  flag: loadGeneratorFloodHomepage   # the load generator adds value extra home-page requests per user task
+  level: service
+  targets: [frontend]
+  ladder: [100]
+  fault_type: {l1: 外部与流量, l2: 流量突增, l3: trafficSurge}
+  synonyms: [traffic surge, traffic spike, flood, ddos, high load, 流量突增, 流量洪峰]
+  expected_signals:
+    - {entity: "service:frontend", metric: request_count, direction: up}
+  root_kpis: ["request_count:up"]
+  expected_side_effects: []
+  recovery_s: 180
+
+# ------------------------------------------------------------------ Chaos Mesh
+
+cpuStress:
+  status: used
+  injector: chaos-mesh
+  kind: StressChaos               # stress-ng inside the target container's cgroup; app pods have no CPU limit,
+  spec:                           # so it competes with everything on the node (2 CPUs)
+    mode: all
+    stressors: {cpu: {workers: "{value}", load: 100}}
+  level: pod
+  targets: [product-catalog, currency, cart, frontend, checkout, payment, shipping, recommendation]
+  ladder: [1, 2, 4]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: cpuFullLoad}
+  synonyms: [cpu stress, high cpu, cpu saturation, container cpu load, CPU 打满, CPU 使用率高]
+  expected_signals:
+    - {entity: "{pod}", metric: cpu_cores}
+  root_kpis: [cpu_cores, p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+netDelay:
+  status: used
+  injector: chaos-mesh
+  kind: NetworkChaos              # every packet the target sends waits value ms: its callers see the latency,
+  spec:                           # its own server spans do not
+    action: delay
+    mode: all
+    direction: to
+    delay: {latency: "{value}ms", jitter: "0ms", correlation: "0"}
+  level: service
+  targets: [currency, cart, shipping, product-catalog, checkout, payment, recommendation, ad, email]
+  ladder: [50, 200, 500, 1000]
+  fault_type: {l1: 基础设施, l2: 网络, l3: networkDelay, rca100: slowResource}
+  synonyms: [network delay, network latency, slow network, 网络延迟, 网络变慢]
+  expected_signals:
+    - {entity: "service:{service}", metric: p95_latency_ms, scope: callers}
+  root_kpis: ["p95_latency_ms@callers", "avg_latency_ms@callers"]
+  expected_side_effects: []
+  recovery_s: 180
+
+netLoss:
+  status: used
+  injector: chaos-mesh
+  kind: NetworkChaos
+  spec:
+    action: loss
+    mode: all
+    direction: to
+    loss: {loss: "{value!s}", correlation: "0"}   # Chaos Mesh wants a string; "{value}" alone keeps the int
+  level: service
+  targets: [currency, cart, product-catalog, valkey-cart, checkout, shipping, payment, recommendation, ad, email, astronomy-db]
+  ladder: [10, 30, 60]
+  fault_type: {l1: 基础设施, l2: 网络, l3: networkLoss}
+  synonyms: [packet loss, network loss, retransmission, 丢包, 网络丢包]
+  expected_signals:
+    - {entity: "service:{service}", metric: p95_latency_ms, scope: callers}
+  root_kpis: ["p95_latency_ms@callers", "error_rate@callers", "avg_latency_ms@callers"]
+  expected_side_effects: []
+  recovery_s: 180
+
+dbNetworkLatency:
+  status: used
+  injector: chaos-mesh
+  kind: NetworkChaos              # every packet the database sends waits value ms. (A delay on product-catalog's side
+  spec:                           # filtered by the database pod IP did nothing: clients connect to the Service
+    action: delay                 # ClusterIP, which is only translated outside the pod, so the filter never matched.)
+    mode: all
+    direction: to
+    delay: {latency: "{value}ms", jitter: "0ms", correlation: "0"}
+  level: service                  # astronomy-db emits no spans: its callers (product-catalog, accounting) show it
+  targets: [astronomy-db]
+  ladder: [20, 100, 300]
+  fault_type: {l1: 基础设施, l2: 网络, l3: dbNetworkLatency}
+  synonyms: [database latency, db network delay, slow database, 数据库延迟, 数据库网络延迟]
+  expected_signals:
+    - {entity: "service:product-catalog", metric: p95_latency_ms}
+  root_kpis: ["p95_latency_ms@callers", "avg_latency_ms@callers"]
+  expected_side_effects: []
+  recovery_s: 180
+
+valkeyFailure:
+  status: used
+  injector: chaos-mesh
+  kind: PodChaos                  # pod-failure swaps the container image for "pause": the pod stays, Redis is gone
+  spec: {action: pod-failure, mode: all}
+  level: pod
+  targets: [valkey-cart]
+  ladder: [true]
+  fault_type: {l1: 依赖, l2: 依赖不可用, l3: redisUnavailable}
+  synonyms: [redis unavailable, valkey down, cache unavailable, redis connection refused, Redis 不可用, 缓存不可用]
+  expected_signals:
+    - {entity: "service:cart", metric: error_rate}
+  root_kpis: ["ready:down", "error_rate@callers"]
+  expected_side_effects: [restart, not_ready, warning_event]
+  recovery_s: 600
+
+podFailure:
+  status: used
+  injector: chaos-mesh
+  kind: PodChaos
+  spec: {action: pod-failure, mode: all}
+  level: pod
+  targets: [currency, product-catalog, shipping, cart, payment, checkout, recommendation, ad, quote]
+  ladder: [true]
+  fault_type: {l1: 基础设施, l2: 计算耗尽, l3: podFailure, rca100: podCrashLoop}
+  synonyms: [pod failure, pod down, container down, service unavailable, pod 故障, 容器不可用]
+  expected_signals:               # the "pause" container that replaces the app still counts as ready
+    - {entity: "service:{service}", metric: error_rate, scope: callers}
+  root_kpis: ["ready:down", "request_count:down", "error_rate@callers"]
+  expected_side_effects: [restart, not_ready, warning_event]
+  recovery_s: 600
+
+# ------------------------------------------------------------------ kubectl changes
+
+scaleDown:
+  status: used
+  injector: scale
+  level: deployment
+  targets: [currency, recommendation, ad, quote, payment, shipping, product-catalog, cart, email]
+  ladder: [0]
+  fault_type: {l1: 变更发布, l2: 配置变更, l3: replicaScaleDown}
+  synonyms: [scaled to zero, replicas 0, scale down, no replicas, 缩容, 副本数为 0]
+  expected_signals:
+    - {entity: "service:{service}", metric: request_count, direction: down}
+  root_kpis: ["request_count:down", "available_replicas:down", "error_rate@callers"]
+  expected_side_effects: [replaced_pod]
+  recovery_s: 600
+
+cpuLimit:
+  status: used
+  injector: resources
+  resource: limits.cpu            # the Deployment rolls a new pod that is CPU-throttled
+  level: deployment
+  targets: [frontend, product-catalog, checkout, cart]   # baseline use: frontend ~174m, product-catalog ~83m, currency ~0
+  ladder: ["150m", "100m", "50m"]         # for frontend; product-catalog needs a plan override, e.g. 60m/40m/20m
+  fault_type: {l1: 变更发布, l2: 配置变更, l3: resourceLimitMisconfig}
+  synonyms: [cpu limit too low, cpu throttling, resource misconfiguration, 资源配置错误, CPU 限额过小, CPU 节流]
+  expected_signals:
+    - {entity: "service:{service}", metric: p95_latency_ms}
+  root_kpis: [p95_latency_ms, avg_latency_ms]
+  expected_side_effects: [replaced_pod, not_ready]   # the change itself rolls a new pod (twice, with the revert)
+  recovery_s: 600
+
+# ------------------------------------------------------------------ nodes
+
+nodeDown:
+  status: used
+  injector: node-pause
+  level: node
+  targets: [rca-worker2, rca-worker3, rca-worker]
+  ladder: [true]
+  duration_s: 180                 # pods are evicted after 300 s NotReady; stay well below
+  fault_type: {l1: 基础设施, l2: 硬件, l3: nodeDown}
+  synonyms: [node down, node failure, node not ready, machine down, 节点宕机, 节点故障, 机器宕机]
+  expected_signals:
+    - {entity: "{node}", metric: ready, direction: down}
+  root_kpis: ["ready:down", "error_rate@callers"]
+  expected_side_effects: [not_ready, telemetry_gap, warning_event, restart]
+  recovery_s: 600
+
+nodeCpuStress:
+  status: used
+  injector: node-stress
+  args: ["--cpu", "{value}", "--cpu-load", "100", "--timeout", "1800s"]
+  level: node
+  targets: [rca-worker3, rca-worker2, rca-worker]
+  ladder: [1, 2, 4]
+  fault_type: {l1: 基础设施, l2: 计算耗尽, l3: nodeCpuHigh}
+  synonyms: [node cpu high, node cpu saturation, noisy neighbour, 节点 CPU 高, 节点 CPU 打满]
+  expected_signals:
+    - {entity: "{node}", metric: cpu_utilization}
+  root_kpis: [cpu_utilization, cpu_cores]
+  expected_side_effects: []
+  recovery_s: 180
+
+# ------------------------------------------------------------------ negative test
+
+imageSlowLoad:
+  status: negative_test
+  injector: flagd
+  flag: imageSlowLoad             # value = delay in ms; read only by the browser (ProductCard.tsx), which adds an
+  level: service                  # x-envoy-fault-delay-request header to image requests. We run no browser users,
+  targets: [image-provider]       # so this injection does NOT take effect: a G1 negative test.
+  ladder: [5000]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: slowResource}
+  synonyms: [slow image, image latency, slow resource, 图片加载慢]
+  expected_signals:
+    - {entity: "service:image-provider", metric: p95_latency_ms}
+  root_kpis: [p95_latency_ms, avg_latency_ms]
+  expected_side_effects: []
+
+# ================================================================== the rest of RCA100's types (calibration round 2)
+
+threadExhaustion:
+  status: rejected                # cart's async I/O needs so few threads that the cap changes nothing
+  injector: patch                 # cart (.NET) gets a tiny worker-thread cap: requests queue for a thread
+  kind: deploy
+  patch: [{op: set_env, name: DOTNET_ThreadPool_ForceMaxWorkerThreads, value: "{value}"}]   # hex, read by the runtime
+  wait: rollout
+  level: deployment
+  targets: [cart]
+  ladder: ["4", "2", "1"]
+  fault_type: {l1: 应用, l2: 代码缺陷, l3: threadExhaustion}
+  synonyms: [thread pool exhaustion, thread starvation, worker threads exhausted, request queueing, 线程池耗尽, 线程池满]
+  expected_signals:
+    - any_of:
+        - {entity: "service:cart", metric: dotnet_threadpool_queue_length}
+        - {entity: "service:cart", metric: p95_latency_ms}
+  root_kpis: [dotnet_threadpool_queue_length, p95_latency_ms, avg_latency_ms, "p95_latency_ms@callers"]
+  expected_side_effects: [replaced_pod, not_ready]
+  recovery_s: 600
+
+rateLimiting:
+  status: used
+  injector: chaos-mesh
+  kind: HTTPChaos                 # shipping's HTTP responses are rewritten to 429 by a proxy in its pod: its own
+  spec:                           # spans still say 200, only the caller (checkout) sees the 429
+    mode: all
+    target: Response
+    port: 8080
+    path: "*"
+    replace: {code: 429}
+  level: service
+  targets: [shipping, quote, email, frontend]
+  ladder: [true]
+  fault_type: {l1: 依赖, l2: 性能下降, l3: rateLimiting}
+  synonyms: [rate limiting, too many requests, 429, throttling, quota exceeded, 限流, 请求被限流]
+  expected_signals:
+    - {entity: "service:{service}", metric: error_rate, scope: callers}
+  root_kpis: ["error_rate@callers", "error_count@callers"]
+  expected_side_effects: []
+  recovery_s: 180
+
+networkPolicyIsolation:
+  status: used
+  injector: chaos-mesh
+  kind: NetworkChaos              # drop every packet from checkout at payment's side (applied on the callee, so the
+  spec:                           # Service ClusterIP translation does not get in the way); kindnet has no NetworkPolicy
+    action: partition
+    mode: all
+    direction: from
+    target:
+      mode: all
+      selector: {namespaces: [otel-demo], labelSelectors: {app.kubernetes.io/name: checkout}}
+  level: service
+  targets: [payment, shipping, email, currency]
+  ladder: [true]
+  fault_type: {l1: 基础设施, l2: 网络, l3: networkPolicyIsolation}
+  synonyms: [network isolation, network partition, connection refused, unreachable, network policy, 网络隔离, 网络分区, 无法连接]
+  expected_signals:
+    - {entity: "service:{service}", metric: p95_latency_ms, scope: callers}
+  root_kpis: ["error_rate@callers", "p95_latency_ms@callers", "request_count:down"]
+  expected_side_effects: []
+  # Connections cut by the partition stay half-open: RPCs on them hang until TCP gives up (~15 min), so checkout
+  # still answered 504 13-23 min after the fault ended (2026-10-22). The next baseline must start after that.
+  recovery_s: 1800
+
+nodeMemoryOOM:
+  status: rejected                # the node's memory fills but nothing is OOM-killed or evicted, users notice nothing
+  injector: node-stress           # a Guaranteed (oom_score_adj -997) memory hog: the kernel kills app pods first
+  args: ["--vm", "1", "--vm-bytes", "{value}", "--vm-keep", "--timeout", "1800s"]
+  guaranteed: "{value}"
+  level: node
+  targets: [rca-worker3]
+  ladder: ["2500M", "3000M", "3500M"]
+  fault_type: {l1: 基础设施, l2: 计算耗尽, l3: nodeMemoryOOM}
+  synonyms: [node memory pressure, node oom, out of memory, memory exhausted, 节点内存不足, 节点 OOM]
+  expected_signals:
+    - {entity: "{node}", metric: memory_utilization}
+  root_kpis: [memory_utilization, memory_working_set_bytes]
+  expected_side_effects: [oom, restart, not_ready, replaced_pod, warning_event]
+  recovery_s: 600
+
+loadBalancerFailure:
+  status: used
+  injector: patch                 # the Service forwards to a port nobody listens on
+  kind: svc
+  patch: [{op: replace, path: /spec/ports/0/targetPort, value: "{value}"}]
+  wait: none
+  level: service
+  targets: [shipping, quote, email, payment]
+  ladder: [9999]
+  fault_type: {l1: 基础设施, l2: 负载均衡, l3: loadBalancerFailure}
+  synonyms: [load balancer misconfiguration, wrong target port, service misconfigured, no endpoints, connection refused,
+             负载均衡配置错误, 端口配置错误]
+  expected_signals:
+    - {entity: "service:{service}", metric: error_rate, scope: callers}
+  root_kpis: ["error_rate@callers", "request_count:down"]
+  expected_side_effects: []
+  recovery_s: 180
+
+diskIOHigh:
+  status: infeasible              # after a 1-minute IOChaos smoke test (15:29Z on 2026-10-22) kafka
+                                  # stayed slow (checkout's publish ~10 s instead of ~0) until kafka was restarted at
+                                  # 20:14Z; the fault does not recover by itself, so it would pollute every later case
+  injector: chaos-mesh
+  kind: IOChaos                   # every file operation on kafka's log dir (an emptyDir, infra/otel-demo/values.yaml)
+  spec:                           # waits value ms; checkout waits for the publish to be acknowledged
+    action: latency
+    mode: all
+    volumePath: /tmp/kafka-logs
+    path: "/tmp/kafka-logs/**"
+    delay: "{value}ms"
+    percent: 100
+  level: pod
+  targets: [kafka]
+  ladder: [10, 50, 200]
+  fault_type: {l1: 基础设施, l2: 硬件, l3: diskIOHigh}
+  synonyms: [disk io latency, slow disk, io wait, storage latency, 磁盘 IO 高, 磁盘读写慢]
+  expected_signals:
+    - {entity: "service:{service}", metric: p95_latency_ms, scope: callers}
+  root_kpis: ["p95_latency_ms@callers", "kafka_consumer_lag@callers"]
+  expected_side_effects: []
+  recovery_s: 600
+
+trafficHotspot:
+  status: rejected                # product-catalog absorbs a hot product without a user-visible change
+  injector: traffic               # one product page hammered (every product normally gets ~1 request/s)
+  url: "http://frontend-proxy.otel-demo.svc.cluster.local:8080/api/products/66VCHSJNUP"
+  image: "ghcr.io/open-telemetry/demo:3.1.0-load-generator"   # cached on the control-plane, has python requests
+  level: service
+  targets: [product-catalog]
+  ladder: [20, 50, 100]
+  fault_type: {l1: 外部与流量, l2: 流量突增, l3: trafficHotspot}
+  synonyms: [hot key, hotspot, hot product, traffic concentration, skewed traffic, 热点, 流量集中, 热点商品]
+  expected_signals:
+    - {entity: "operation:frontend::GET /api/products/[productId]/index", metric: request_count, direction: up}
+  root_kpis: ["request_count:up", p95_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+nullPointerException:
+  status: used
+  injector: chaos-mesh
+  kind: JVMChaos                  # Byteman makes GetAds throw. ad runs on a JRE without libattach: may not inject
+  spec:
+    action: exception
+    mode: all
+    class: "oteldemo.AdService$AdServiceImpl"
+    method: getAds
+    exception: 'java.lang.NullPointerException("Cannot invoke \"java.util.List.size()\" because \"allAds\" is null")'
+    port: 9277
+  level: service
+  targets: [ad]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 代码缺陷, l3: nullPointerException}
+  synonyms: [null pointer exception, npe, nullpointerexception, java exception, 空指针异常]
+  expected_signals:
+    - {entity: "operation:ad::oteldemo.AdService/GetAds", metric: error_rate}
+  root_kpis: [error_rate, error_count]
+  expected_side_effects: []
+  recovery_s: 180
+
+cpuDeadLoop:
+  status: rejected                # ad has no CPU limit, so the loop slows its node neighbours, not ad's callers;
+                                  # an answer written along call edges cannot describe that
+  injector: chaos-mesh
+  kind: JVMChaos                  # Byteman spins value CPU threads inside the ad JVM (same attach caveat as above)
+  spec:
+    action: stress
+    mode: all
+    cpuCount: "{value}"
+    port: 9277                    # same Byteman agent as nullPointerException; a second port failed (exit status 1)
+  level: service
+  targets: [ad]
+  ladder: [1, 2]
+  fault_type: {l1: 应用, l2: 代码缺陷, l3: cpuDeadLoop}
+  synonyms: [dead loop, infinite loop, busy loop, cpu spin, 死循环, CPU 打满]
+  expected_signals:
+    - {entity: "{pod}", metric: cpu_cores}
+  root_kpis: [cpu_cores, jvm_cpu_utilization, p95_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+podCrashLoop:
+  status: used
+  injector: patch                 # a bad release: the container command points at a missing binary, every start
+  kind: deploy                    # fails (CrashLoopBackOff); Recreate so the working pod is gone at once
+  patch: [{op: add, path: /spec/template/spec/containers/0/command, value: ["/app/{target}-v2"]}]
+  recreate: true
+  wait: unavailable
+  level: deployment
+  targets: [currency, shipping, payment, cart, product-catalog, recommendation, ad, checkout, quote, email]
+  ladder: [true]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: podCrashLoop}
+  synonyms: [crash loop, crashloopbackoff, container keeps crashing, failed to start, bad release, 容器反复崩溃, 启动失败]
+  expected_signals:
+    - {entity: "service:{service}", metric: error_rate, scope: callers}
+  root_kpis: ["available_replicas:down", "request_count:down", "error_rate@callers"]
+  expected_side_effects: [restart, not_ready, replaced_pod, warning_event]
+  recovery_s: 600
+
+podRestartFlapping:
+  status: used
+  injector: schedule              # the container is killed every value seconds and keeps coming back
+  kind: Schedule
+  schedule_type: PodChaos
+  spec: {action: container-kill, mode: all, containerNames: ["{target}"]}
+  level: pod
+  targets: [currency, product-catalog, cart, shipping, payment, checkout, recommendation, ad, email, quote]
+  ladder: [60, 30, 15]
+  fault_type: {l1: 应用, l2: 性能瓶颈, l3: podRestartFlapping}
+  synonyms: [restart flapping, pod keeps restarting, container killed, frequent restarts, 频繁重启, pod 反复重启]
+  expected_signals:
+    - {entity: "{pod}", metric: restarts}
+  root_kpis: [restarts, "ready:down", "error_rate@callers"]
+  expected_side_effects: [restart, not_ready, warning_event]
+  recovery_s: 600
+
+messageQueueBacklog:
+  status: rejected                # the queue lag only delays asynchronous consumers, users notice nothing
+  injector: flagd
+  flag: kafkaQueueProblems        # checkout floods the queue (value extra messages per order) and fraud-detection
+  level: service                  # sleeps 1 s per message: the consumer lag grows
+  targets: [kafka]
+  ladder: [100]
+  fault_type: {l1: 依赖, l2: 性能下降, l3: messageQueueBacklog}
+  synonyms: [message queue backlog, consumer lag, kafka lag, slow consumer, queue overload, 消息积压, 消费延迟]
+  expected_signals:
+    - {entity: "service:fraud-detection", metric: kafka_consumer_lag}
+  root_kpis: ["kafka_consumer_lag@callers", "p95_latency_ms@callers"]
+  expected_side_effects: []
+  recovery_s: 600
+
+dnsResolutionFailure:
+  status: infeasible              # DNSChaos failed on checkout and shipping alike (chaos-daemon could
+                                  # not rewrite resolv.conf in the demo's minimal images: "No such file or directory")
+  injector: chaos-mesh
+  kind: DNSChaos                  # shipping cannot resolve quote (existing keep-alive connections may hide it). On
+  spec:                           # checkout (distroless) chaos-daemon could not rewrite resolv.conf: "No such file"
+    action: error
+    mode: all
+    patterns: ["quote", "quote.*"]
+  level: service
+  targets: [shipping]
+  ladder: [true]
+  fault_type: {l1: 基础设施, l2: 网络, l3: dnsResolutionFailure}
+  synonyms: [dns failure, name resolution failure, no such host, dns error, 域名解析失败, DNS 故障]
+  expected_signals:
+    - {entity: "service:shipping", metric: error_rate}
+  root_kpis: [error_rate, error_count, p95_latency_ms]
+  expected_side_effects: []
+  recovery_s: 180
+
+podPendingUnschedulable:
+  status: used
+  injector: patch                 # the new pod asks for 8 CPUs on 2-CPU nodes: it stays Pending (FailedScheduling)
+  kind: deploy
+  patch: [{op: set_resource, resource: requests.cpu, value: "{value}"}]
+  recreate: true
+  wait: unavailable
+  level: deployment
+  targets: [currency, shipping, payment, cart, product-catalog, recommendation, quote]
+  ladder: ["8"]
+  fault_type: {l1: 基础设施, l2: 负载均衡, l3: podPendingUnschedulable}
+  synonyms: [pod pending, unschedulable, insufficient cpu, failed scheduling, 调度失败, pod 无法调度, 资源不足]
+  expected_signals:
+    - {entity: "service:{service}", metric: error_rate, scope: callers}
+  root_kpis: ["available_replicas:down", "request_count:down", "error_rate@callers"]
+  expected_side_effects: [not_ready, replaced_pod, warning_event]
+  recovery_s: 600

@@ -1,0 +1,5 @@
+model,val_cases,val_runs,val_rubric_pass,aiops2025_cases,aiops2025_runs,aiops2025_LA,aiops2025_TA,aiops2025_final,openrca_cases,openrca_runs,openrca_strict,openrca_market,openrca_bank,openrca_telecom,rca100_cases,rca100_runs,rca100_entity,rca100_fault
+base,140,4,0.261,271,2,0.565,0.389,49.8,334,2,0.165,0.186,0.133,0.186,103,2,0.714,0.416
+sft,140,4,0.664,271,2,0.672,0.581,62.7,334,2,0.244,0.257,0.216,0.284,103,2,0.779,0.484
+dpo,140,4,0.718,271,2,0.673,0.611,64.3,334,2,0.220,0.257,0.178,0.225,103,2,0.762,0.460
+rl,140,4,0.741,271,2,0.672,0.625,64.8,334,2,0.268,0.304,0.204,0.333,103,2,0.762,0.475

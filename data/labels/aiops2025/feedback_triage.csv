@@ -1,0 +1,30 @@
+case_id,run,fault_type,p_keep,suggestion,early_type_words
+05b57997-154,1,network corrupt,0.24,drop,"[[14, [""corrupt""]]]"
+0efb9550-160,1,memory stress,0.25,drop,"[[14, [""stress""]], [15, [""stress""]], [17, [""stress""]]]"
+13ebf32d-216,1,jvm cpu,0.29,drop,
+18b8cf77-318,1,dns error,0.49,review,
+2cce5582-215,1,jvm cpu,0.43,review,
+3600f326-158,1,jvm gc,0.2,drop,
+47fe21f6-167,1,jvm exception,0.71,keep,
+4fd42adb-327,1,memory stress,0.51,review,
+54002a5c-155,1,memory stress,0.54,review,
+5a573d9d-212,1,network corrupt,0.3,review,"[[14, [""corruptedpackets"", ""corrupt""]], [15, [""corrupt""]], [16, [""corrupt""]]]"
+5c8eb611-200,1,network delay,0.67,review,"[[7, [""delay""]]]"
+5d97906f-213,1,memory stress,0.33,review,
+6a9a1c00-210,1,jvm latency,0.59,review,
+74bd0298-209,1,jvm latency,0.71,keep,
+7bdc4b83-164,1,jvm latency,0.47,review,
+80cdc066-374,1,network corrupt,0.43,review,
+92e5a649-207,1,network corrupt,0.33,review,"[[12, [""corrupt""]], [13, [""corrupt""]]]"
+aa100326-220,1,jvm latency,0.45,review,
+b06baad3-363,1,target port misconfig,0.43,review,"[[12, [""target""]], [13, [""target""]], [15, [""target""]]]"
+b78dafc3-312,1,network corrupt,0.34,review,
+cb5815ce-161,1,jvm cpu,0.4,review,
+d0ecec7e-381,1,target port misconfig,0.72,keep,
+d9fb014e-206,1,jvm latency,0.59,review,
+df892932-168,1,jvm cpu,0.33,review,
+e539dea4-322,1,code error,0.74,keep,
+ed40c5a3-324,1,network delay,0.66,keep,
+fc3737af-320,1,memory stress,0.4,review,"[[10, [""stress"", ""memorystress""]]]"
+fe4efdc8-364,1,dns error,0.58,review,
+ff15d32c-199,1,jvm gc,0.07,drop,

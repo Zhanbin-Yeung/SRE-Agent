@@ -1,0 +1,84 @@
+# rca-recorder: one collector that keeps a complete, file-based copy of all telemetry (the "black box recorder").
+# The OTel Demo backends (Prometheus / Jaeger / OpenSearch) stay for live inspection only: Jaeger keeps just
+# 25k traces in memory (~20 min at 100 users), too short for a 40+ minute case window.
+# Chart: open-telemetry/opentelemetry-collector 0.173.1 (same as the demo's collector subchart).
+mode: deployment
+replicaCount: 1
+fullnameOverride: rca-recorder
+image:
+  repository: otel/opentelemetry-collector-contrib
+nodeSelector: {rca/role: observability}
+tolerations:
+  - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+resources:
+  limits: {memory: 1Gi}
+securityContext: {runAsUser: 0, runAsGroup: 0}   # writes into a hostPath directory created as root
+extraVolumes:
+  - name: recorder-data
+    hostPath: {path: /var/lib/rca-recorder, type: DirectoryOrCreate}   # inside the rca-control-plane node container
+extraVolumeMounts:
+  - {name: recorder-data, mountPath: /data}
+initContainers:
+  # The file exporter does not create parent directories.
+  - name: mkdirs
+    image: busybox:1.36
+    command: [sh, -c, "mkdir -p /data/traces /data/metrics /data/logs /data/k8s"]
+    volumeMounts:
+      - {name: recorder-data, mountPath: /data}
+
+# Read access for cluster metrics, events and periodic object snapshots (topology).
+clusterRole:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: [events, namespaces, namespaces/status, nodes, nodes/spec, nodes/status, pods, pods/status,
+                  replicationcontrollers, replicationcontrollers/status, resourcequotas, services, endpoints]
+      verbs: [get, list, watch]
+    - apiGroups: [apps]
+      resources: [daemonsets, deployments, replicasets, statefulsets]
+      verbs: [get, list, watch]
+    - apiGroups: [batch]
+      resources: [jobs, cronjobs]
+      verbs: [get, list, watch]
+    - apiGroups: [autoscaling]
+      resources: [horizontalpodautoscalers]
+      verbs: [get, list, watch]
+
+ports:
+  jaeger-compact: {enabled: false}
+  jaeger-thrift: {enabled: false}
+  jaeger-grpc: {enabled: false}
+  zipkin: {enabled: false}
+
+config:
+  receivers:
+    jaeger: null
+    zipkin: null
+    prometheus: null
+    # Cluster-level object metrics (replicas, pod phase, restarts, node conditions): exactly one instance, here.
+    k8s_cluster:
+      collection_interval: 10s
+      node_conditions_to_report: [Ready, MemoryPressure, DiskPressure, PIDPressure]
+      allocatable_types_to_report: [cpu, memory]
+    k8s_objects:
+      objects:
+        - {name: events, mode: watch}                                  # pod restarts, OOM, scheduling failures ...
+        - {name: pods, mode: pull, interval: 60s}                      # topology snapshots: pod -> node, owner
+        - {name: nodes, mode: pull, interval: 60s}
+        - {name: deployments, group: apps, mode: pull, interval: 60s}
+        - {name: replicasets, group: apps, mode: pull, interval: 300s}
+        - {name: services, mode: pull, interval: 300s}
+  exporters:
+    file/traces: {path: /data/traces/traces.jsonl, format: json, flush_interval: 5s,
+                  rotation: &rotation {max_megabytes: 256, max_days: 3, max_backups: 100000}}
+    file/metrics: {path: /data/metrics/metrics.jsonl, format: json, flush_interval: 5s, rotation: *rotation}
+    file/logs: {path: /data/logs/logs.jsonl, format: json, flush_interval: 5s, rotation: *rotation}
+    file/k8s: {path: /data/k8s/k8s.jsonl, format: json, flush_interval: 5s, rotation: *rotation}
+    otlp_http/prometheus: {endpoint: "http://prometheus:9090/api/v1/otlp", tls: {insecure: true}}
+  service:
+    pipelines:
+      traces: {receivers: [otlp], processors: [memory_limiter, batch], exporters: [file/traces]}
+      metrics: {receivers: [otlp], processors: [memory_limiter, batch], exporters: [file/metrics]}
+      metrics/cluster: {receivers: [k8s_cluster], processors: [memory_limiter, batch], exporters: [file/metrics, otlp_http/prometheus]}
+      logs: {receivers: [otlp], processors: [memory_limiter, batch], exporters: [file/logs]}
+      logs/k8s: {receivers: [k8s_objects], processors: [memory_limiter, batch], exporters: [file/k8s]}

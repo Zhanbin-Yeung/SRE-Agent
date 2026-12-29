@@ -1,0 +1,197 @@
+# Production, round 2: the same faults on other targets and at other intensities.
+#   ~/casegen/venv/bin/python produce.py run plans/produce_variety.yaml
+# Round 1 (produce_single.yaml) put most faults on one target at one or two intensities. A model trained on it learns
+# "this service, this strength" instead of the fault's mechanism, and confuses look-alike faults: network loss and an
+# unavailable Redis, database network latency and slow SQL, a restart-flapping pod and a crash-looping one. This plan
+# spreads every fault that can move over the services it can hit and widens the intensities, and gives the look-alike
+# pairs the most events. Flag faults that are bound to one service and have no strength knob are left out (round 1 has
+# enough of them), except the slow-SQL side of a look-alike pair.
+# Arms marked calibrated passed the gates in round 1; the others are on probation and drop out if they fail. Equal
+# arms are tried in the order listed.
+defaults: {baseline: 20m, duration: 5m, recovery: 3m}
+durations: {3m: 0.2, 5m: 0.35, 8m: 0.3, 12m: 0.15}
+target_events: 106
+per_fault_max: 6
+max_attempts: 230
+probation: 2
+seed: 20261116
+faults:
+# ---- look-alike pairs
+- fault: netLoss
+  max: 10
+  arms:
+  - {target: cart, value: 60}
+  - {target: cart, value: 10}
+  - {target: valkey-cart, value: 30}
+  - {target: checkout, value: 30}
+  - {target: shipping, value: 30}
+  - {target: payment, value: 30}
+  - {target: currency, value: 60}
+  - {target: product-catalog, value: 10}
+  - {target: recommendation, value: 30}
+  - {target: ad, value: 30}
+  - {target: email, value: 30}
+  - {target: astronomy-db, value: 30}
+  - {target: cart, value: 30, calibrated: true}
+- fault: valkeyFailure
+  max: 4
+  arms:
+  - {target: valkey-cart, value: true, calibrated: true}
+- fault: cartFailure
+  max: 4
+  arms:
+  - {target: cart, value: 0.25}
+  - {target: cart, value: 1}
+  - {target: cart, value: 0.5, calibrated: true}
+- fault: dbNetworkLatency
+  max: 8
+  arms:
+  - {target: astronomy-db, value: 20}
+  - {target: astronomy-db, value: 50}
+  - {target: astronomy-db, value: 500}
+  - {target: astronomy-db, value: 100, calibrated: true}
+  - {target: astronomy-db, value: 300}
+- fault: productCatalogLockContention
+  max: 4
+  arms:
+  - {target: product-catalog, value: true, calibrated: true}
+- fault: podRestartFlapping
+  max: 8
+  arms:
+  - {target: cart, value: 30}
+  - {target: shipping, value: 30}
+  - {target: payment, value: 30}
+  - {target: checkout, value: 30}
+  - {target: recommendation, value: 30}
+  - {target: ad, value: 30}
+  - {target: product-catalog, value: 60}
+  - {target: currency, value: 15}
+  - {target: email, value: 30}
+  - {target: quote, value: 30}
+  - {target: currency, value: 30, calibrated: true}
+- fault: podCrashLoop
+  max: 8
+  arms:
+  - {target: payment, value: true}
+  - {target: cart, value: true}
+  - {target: product-catalog, value: true}
+  - {target: recommendation, value: true}
+  - {target: ad, value: true}
+  - {target: checkout, value: true}
+  - {target: quote, value: true}
+  - {target: email, value: true}
+  - {target: currency, value: true, calibrated: true}
+# ---- other faults on new targets and intensities
+- fault: podFailure
+  arms:
+  - {target: cart, value: true}
+  - {target: payment, value: true}
+  - {target: checkout, value: true}
+  - {target: recommendation, value: true}
+  - {target: ad, value: true}
+  - {target: quote, value: true}
+  - {target: product-catalog, value: true, calibrated: true}
+- fault: cpuStress
+  arms:
+  - {target: checkout, value: 2}
+  - {target: payment, value: 2}
+  - {target: shipping, value: 2}
+  - {target: recommendation, value: 2}
+  - {target: cart, value: 1}
+  - {target: product-catalog, value: 1}
+  - {target: product-catalog, value: 4, calibrated: true}
+- fault: netDelay
+  arms:
+  - {target: checkout, value: 200}
+  - {target: payment, value: 200}
+  - {target: recommendation, value: 200}
+  - {target: ad, value: 200}
+  - {target: currency, value: 50}
+  - {target: cart, value: 1000}
+  - {target: product-catalog, value: 500}
+  - {target: email, value: 500}
+  - {target: currency, value: 200, calibrated: true}
+- fault: scaleDown
+  max: 5
+  arms:
+  - {target: payment, value: 0}
+  - {target: shipping, value: 0}
+  - {target: product-catalog, value: 0}
+  - {target: cart, value: 0}
+  - {target: email, value: 0}
+  - {target: currency, value: 0, calibrated: true}
+- fault: podPendingUnschedulable
+  max: 5
+  arms:
+  - {target: payment, value: "8"}
+  - {target: cart, value: "8"}
+  - {target: product-catalog, value: "8"}
+  - {target: recommendation, value: "8"}
+  - {target: quote, value: "8"}
+  - {target: currency, value: "8", calibrated: true}
+- fault: cpuLimit
+  max: 4
+  arms:
+  - {target: product-catalog, value: 40m}
+  - {target: checkout, value: 30m}
+  - {target: cart, value: 50m}
+  - {target: frontend, value: 150m}
+  - {target: frontend, value: 100m, calibrated: true}
+- fault: rateLimiting
+  max: 4
+  arms:
+  - {target: quote, value: true}
+  - {target: email, value: true}
+  - {target: frontend, value: true}
+  - {target: shipping, value: true, calibrated: true}
+- fault: loadBalancerFailure
+  max: 4
+  arms:
+  - {target: quote, value: 9999}
+  - {target: email, value: 9999}
+  - {target: payment, value: 9999}
+  - {target: shipping, value: 9999, calibrated: true}
+- fault: networkPolicyIsolation      # the partition drops packets from checkout, so every target is one checkout calls
+  max: 3
+  arms:
+  - {target: shipping, value: true}
+  - {target: email, value: true}
+  - {target: currency, value: true}
+  - {target: payment, value: true, calibrated: true}
+- fault: nodeCpuStress
+  max: 3
+  arms:
+  - {target: rca-worker, value: 2}
+  - {target: rca-worker2, value: 4}
+  - {target: rca-worker, value: 1}
+  - {target: rca-worker3, value: 2, calibrated: true}
+- fault: nodeDown
+  max: 3
+  arms:
+  - {target: rca-worker, value: true}
+  - {target: rca-worker3, value: true}
+  - {target: rca-worker2, value: true, calibrated: true}
+- fault: paymentFailure
+  max: 3
+  arms:
+  - {target: payment, value: 0.25}
+  - {target: payment, value: 1}
+  - {target: payment, value: 0.5, calibrated: true}
+- fault: emailMemoryLeak
+  max: 3
+  arms:
+  - {target: email, value: 100}
+  - {target: email, value: 10000}
+  - {target: email, value: 1000, calibrated: true}
+- fault: loadGeneratorFloodHomepage
+  max: 3
+  arms:
+  - {target: frontend, value: 50}
+  - {target: frontend, value: 200}
+  - {target: frontend, value: 100, calibrated: true}
+- fault: intlShippingSlowdown
+  max: 2
+  arms:
+  - {target: shipping, value: 2}
+  - {target: shipping, value: 15}
+  - {target: shipping, value: 5, calibrated: true}

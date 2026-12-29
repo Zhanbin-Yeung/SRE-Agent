@@ -1,0 +1,31 @@
+# Calibration, round 1: the faults expected to work out of the box. calibrate.py searches each fault's intensity ladder
+# for an intensity that passes the gates `confirm` times. Its outcome is each fault's `status` in fault_catalog.yaml
+# and the calibrated arms of produce_single.yaml.
+#   ~/casegen/venv/bin/python calibrate.py run plans/calibrate_round1.yaml
+# Fault duration is fixed at 5 min during calibration so intensities are comparable (RCA100 median: 5 min).
+defaults: {baseline: 20m, duration: 5m, recovery: 3m}
+confirm: 3        # passes needed at one intensity
+max_events: 6     # per fault
+faults:
+  - {fault: paymentFailure, target: payment}
+  - {fault: cpuStress, target: product-catalog}
+  - {fault: scaleDown, target: currency}
+  - {fault: netDelay, target: currency}
+  - {fault: adManualGc, target: ad}
+  - {fault: nodeCpuStress, target: rca-worker3}
+  - {fault: cartFailure, target: cart}
+  - {fault: dbNetworkLatency, target: astronomy-db}
+  - {fault: podFailure, target: product-catalog}
+  - {fault: productCatalogFailure, target: product-catalog}
+  - {fault: cpuLimit, target: frontend}
+  - {fault: netLoss, target: cart}
+  - {fault: adHighCpu, target: ad}
+  - {fault: valkeyFailure, target: valkey-cart}
+  - {fault: emailMemoryLeak, target: email}
+  - {fault: nodeDown, target: rca-worker2}
+  - {fault: productCatalogLockContention, target: product-catalog}
+  - {fault: adFailure, target: ad}
+  - {fault: intlShippingSlowdown, target: shipping}
+  - {fault: recommendationCacheFailure, target: recommendation}
+  - {fault: failedReadinessProbe, target: cart}
+  - {fault: loadGeneratorFloodHomepage, target: frontend}

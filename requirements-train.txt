@@ -1,0 +1,12 @@
+# The environment that serves the student (scripts/serve_qwen.sh) and trains it (sft/train.py, dpo/, count_tokens.py),
+# apart from requirements.txt; the versions are the ones the reported models were trained and evaluated with.
+# RL runs in its own veRL environment: scripts/setup_rl_env.sh.
+vllm==0.32.0
+torch==2.13.0
+transformers==5.19.0
+peft==0.21.2
+accelerate==1.15.0
+safetensors
+matplotlib
+requests
+pandas
