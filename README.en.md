@@ -66,7 +66,8 @@ one.
 
 Trajectories, per-case scores, training sets, RL rollouts and the Jev cache are on Hugging Face
 (`BennettYeung/SRE-Agent-data`), laid out under the same paths as this repository: download them into the repository
-root. The SFT, DPO and RL LoRA adapters for Qwen3.5-9B are in `BennettYeung/SRE-Agent-LoRA`.
+root with the command on the dataset card (about 17 GB). The SFT, DPO and RL LoRA adapters for Qwen3.5-9B are in
+`BennettYeung/SRE-Agent-LoRA`.
 
 The evaluation sets are not redistributed; download them from their sources:
 - OpenRCA: [microsoft/OpenRCA](https://github.com/microsoft/OpenRCA)

@@ -28,7 +28,7 @@ casegen 让一家正在运行的微服务网店一次坏一处，同时把它产
 
 ## 快速开始
 
-**你可能不需要自己跑。** 我们造好的题随项目数据一起发布在 Hugging Face（`BennettYeung/SRE-Agent-data`，13 GB）：`data/raw/casegen/` 是训练和验证用的 280 个事件，`data/raw/casegen_eval/` 是单独留作评测的 106 个事件。下载到仓库根目录，就可以直接跑主[流水线](../README.md#流水线)。想造更多的题、别的故障，或者给别的系统造题时，才需要运行 casegen。
+**你可能不需要自己跑。** 我们造好的题随项目数据一起发布在 Hugging Face（`BennettYeung/SRE-Agent-data`）：`data/raw/casegen/` 是训练和验证用的 280 个事件，`data/raw/casegen_eval/` 是单独留作评测的 106 个事件。用数据集说明里的命令下载到仓库根目录（约 17 GB：同一事件各题共用的遥测文件只下载一份，再由 `handoff/link_cases.py` 用硬链接补回），就可以直接跑主[流水线](../README.md#流水线)。想造更多的题、别的故障，或者给别的系统造题时，才需要运行 casegen。
 
 **运行需要什么**：一台 Ubuntu 虚拟机，8 vCPU、32 GB 内存、200 GB 磁盘（我们用的是 GCP e2-standard-8），不需要 GPU。另外要有时间：每个事件 30–45 分钟，我们的 280 个事件约占用虚拟机 6–9 天。
 
@@ -97,6 +97,6 @@ casegen 让一家正在运行的微服务网店一次坏一处，同时把它产
 | `pipeline/plans/` | `calibrate_round1/2.yaml`（标定）、`produce_single.yaml`、`produce_pair.yaml`、`produce_variety.yaml`（批量出题） |
 | `pipeline/rca_pipeline/` | 程序库。`faults`（注入器）、`cluster`（kubectl / flagd / Prometheus 辅助）、`recorder`、`extract`、`kpis`、`topology`、`scrub`（导出）、`alerts`（离线计算 RCA100 告警规则）、`detect`（相对基线的异常判定）、`gates`（G1–G10）、`labels`（标准答案）、`questions`（题面文字） |
 | `pipeline/tools/` | `health_check.py`（无人值守巡检）、`dataset_stats.py`（题目分布统计）、`check_case.py`、`inventory.py`（查看一道题 / 录像内容） |
-| `handoff/` | 在训练机器上运行：`sync_from_vm.sh`（拉回题目）、`split_cases.py`（按事件划分训练 / 验证；`casegen_eval` 的题目清单） |
+| `handoff/` | 在训练机器上运行：`sync_from_vm.sh`（拉回题目）、`split_cases.py`（按事件划分训练 / 验证；`casegen_eval` 的题目清单）、`link_cases.py`（从 Hugging Face 下载后，补回各题共用文件的硬链接） |
 | `docs/` | [pipeline.zh.md](docs/pipeline.zh.md)（怎么造题、怎么运行）、[case_format.zh.md](docs/case_format.zh.md)（文件和标准答案格式）、[deployment.zh.md](docs/deployment.zh.md)（环境部署） |
 | `results/` | 本地运行产物（日志、运行状态），不进 git |

@@ -37,7 +37,7 @@
 
 ## 发布的数据和模型
 
-轨迹、逐题分数、训练集、RL 的 rollout 和 Jev 缓存发布在 Hugging Face（`BennettYeung/SRE-Agent-data`），目录和本仓库一致，下载到仓库根目录即可。SFT、DPO、RL 三个 Qwen3.5-9B 的 LoRA adapter 在 `BennettYeung/SRE-Agent-LoRA`。
+轨迹、逐题分数、训练集、RL 的 rollout 和 Jev 缓存发布在 Hugging Face（`BennettYeung/SRE-Agent-data`），目录和本仓库一致，用数据集说明里的命令下载到仓库根目录即可（约 17 GB）。SFT、DPO、RL 三个 Qwen3.5-9B 的 LoRA adapter 在 `BennettYeung/SRE-Agent-LoRA`。
 
 三个评测集不在这里转发，请从各自的来源下载：
 - OpenRCA：[microsoft/OpenRCA](https://github.com/microsoft/OpenRCA)

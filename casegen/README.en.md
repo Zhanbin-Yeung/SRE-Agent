@@ -31,10 +31,11 @@ AIOps2025 benchmarks, so an agent sees the same kind of task in training and in 
 ## Quick start
 
 **You may not need to run it.** The cases we generated are released with the project's data on Hugging Face
-(`BennettYeung/SRE-Agent-data`, 13 GB): 280 events for training and validation under `data/raw/casegen/`, and 106
-events kept apart for evaluation under `data/raw/casegen_eval/`. Download them into the repository root and go
-straight to the main [pipeline](../README.en.md#pipeline). Run casegen to make more cases, other faults, or cases for
-another system.
+(`BennettYeung/SRE-Agent-data`): 280 events for training and validation under `data/raw/casegen/`, and 106
+events kept apart for evaluation under `data/raw/casegen_eval/`. Download them into the repository root with the
+command on the dataset card (about 17 GB: the telemetry the questions of one event share is downloaded once and linked
+back by `handoff/link_cases.py`) and go straight to the main [pipeline](../README.en.md#pipeline). Run casegen to make
+more cases, other faults, or cases for another system.
 
 **What a run needs**: one Ubuntu VM with 8 vCPU, 32 GB of memory and a 200 GB disk (we used a GCP e2-standard-8),
 plus time. Each event takes 30–45 minutes, so our 280 events took roughly 6–9 days of VM time. The VM needs no GPU.
@@ -106,6 +107,6 @@ Running and watching a long production run: [docs/pipeline.md](docs/pipeline.md)
 | `pipeline/plans/` | `calibrate_round1/2.yaml` (calibration), `produce_single.yaml`, `produce_pair.yaml`, `produce_variety.yaml` (production) |
 | `pipeline/rca_pipeline/` | The library. `faults` (injectors), `cluster` (kubectl / flagd / Prometheus helpers), `recorder`, `extract`, `kpis`, `topology`, `scrub` (export), `alerts` (RCA100's alert rules, offline), `detect` (anomalies against the baseline), `gates` (G1–G10), `labels` (answer keys), `questions` (question text) |
 | `pipeline/tools/` | `health_check.py` (unattended watch), `dataset_stats.py` (distributions of the produced cases), `check_case.py`, `inventory.py` (inspecting a case / the recording) |
-| `handoff/` | Run on the training machine: `sync_from_vm.sh` (mirror the cases), `split_cases.py` (train / validation split by event; the `casegen_eval` list) |
+| `handoff/` | Run on the training machine: `sync_from_vm.sh` (mirror the cases), `split_cases.py` (train / validation split by event; the `casegen_eval` list), `link_cases.py` (after a Hugging Face download, link back the files the questions of one event share) |
 | `docs/` | [pipeline.md](docs/pipeline.md) (how cases are made, how to run it), [case_format.md](docs/case_format.md) (files, answer keys), [deployment.md](docs/deployment.md) (environment) |
 | `results/` | Local run output (logs, run state); not in git |
