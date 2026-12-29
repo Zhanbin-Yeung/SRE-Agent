@@ -1,0 +1,25 @@
+{
+ "clauses": [
+  {
+   "rules": [
+    "rt_p99_500",
+    "rt_p99_rise"
+   ],
+   "services": [
+    "frontend",
+    "frontend-proxy"
+   ],
+   "below": null
+  },
+  {
+   "rules": [
+    "rt_p99_500",
+    "rt_p99_rise",
+    "rt_avg_300"
+   ],
+   "services": [],
+   "below": 2.0
+  }
+ ],
+ "signs": []
+}

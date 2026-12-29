@@ -83,6 +83,15 @@ everything. It keeps an event only if the fault visibly took effect, then builds
 against the recording. Its README has the quick start; `casegen/docs/` covers deployment, how cases are made and the
 case format.
 
+## On-call harness
+
+[`harness/`](harness/README.en.md) puts the agent into on-call work. Alerts stream in; the harness decides which are
+work, opens one Ticket per incident and investigates it with the agent. A diagnosis stands when two runs agree, and a
+cloud model gives a third opinion when they disagree. The harness tells the person on call what changed and chooses a
+repair action. Its question is how much of a person's attention a correct diagnosis costs. Its alert-noise rule
+rewrites itself from its own record of false alarms and missed incidents. The design reproduces the domain model of
+DeepSeek's Super-agent; it runs on replays of the casegen events, and it has also run live on the VM.
+
 ## Pipeline
 
 There are three environments:
@@ -136,6 +145,7 @@ Each module's docstring says what it does and why.
 | `rca_agent/sft/`, `dpo/`, `rl/` | The three training stages. |
 | `rca_agent/eval/` | `evaluate.py` runs the student on a split. `score.py` scores each set by its own rules. |
 | `casegen/` | The fault-injection environment and the case-generation pipeline, run on a VM ([README](casegen/README.en.md)). |
+| `harness/` | The on-call harness: alert admission, Tickets, conclusions from several runs, repair actions, the alert-noise rule rewriting itself ([README](harness/README.en.md)). |
 | `configs/` | The chat template and the veRL agent-loop registration. |
 | `scripts/` | Serving, the RL environment and RL training. |
 | `tests/` | Tests, including a replay of collected trajectories that checks every tool output is unchanged. |

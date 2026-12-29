@@ -31,3 +31,6 @@ data/labels/type_reads/
 data/labels/openrca/visibility.csv
 data/labels/rca100/visibility.csv
 data/labels/aiops2025/type_ambiguous.csv
+# the on-call harness's run output
+harness/results/
+harness/data/

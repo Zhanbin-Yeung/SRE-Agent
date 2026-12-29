@@ -49,6 +49,10 @@
 
 发布的数据里包含我们造的全部题：280 个事件用于训练和验证，另外 106 个事件单独留作评测。想造更多的题，或者造别的故障、给别的系统造题，可以在一台 Ubuntu 虚拟机上运行 [`casegen/`](casegen/README.md)（8 vCPU / 32 GB / 200 GB，不需要 GPU）。它每次往 OpenTelemetry Demo 里注入一个故障，把全部数据录下来；只有故障确实生效、在数据里看得见的事件才保留，再生成题目和与录像核对过的标准答案。快速上手见它的 README；`casegen/docs/` 里有部署、出题流程和题目格式三篇说明。
 
+## 值班 harness
+
+[`harness/`](harness/README.md) 把这个 agent 放进值班流程。告警持续流入，harness 判断哪些需要处理，为每个故障开一张工单，调用 agent 排查（两次排查一致才算定论，不一致时请云端模型给第三意见），把进展告诉值班人员，并选择修复动作。它回答的问题是“一次正确的诊断要占用值班人员多少注意力”。告警降噪规则还能根据误报和漏报，从自己的运行记录里改写。设计复现了 DeepSeek Super-agent 的领域模型，用 casegen 的事件回放，也连接过虚拟机实时运行。
+
 ## 流水线
 
 需要三个环境：
@@ -101,6 +105,7 @@ python -m pytest
 | `rca_agent/sft/`、`dpo/`、`rl/` | 三个训练阶段 |
 | `rca_agent/eval/` | `evaluate.py` 让学生做一个划分的题；`score.py` 按每个评测集自己的规则打分 |
 | `casegen/` | 故障注入环境和造题流水线，在虚拟机上运行（[README](casegen/README.md)） |
+| `harness/` | 值班 harness：告警准入、工单、多次排查的结论、修复动作、降噪规则的自我演进（[README](harness/README.md)） |
 | `configs/` | 对话模板，以及向 veRL 登记 agent loop 的配置 |
 | `scripts/` | 模型部署、RL 环境安装和 RL 训练 |
 | `tests/` | 测试，包括重放已采集的轨迹、核对每次工具输出逐字不变 |

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>on-call harness</title>
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --line: #ddd; --ink: #222; --muted: #777; --accent: #1d6fa5; --warn: #b4541a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; gap: 16px; align-items: baseline; }
+  header b { font-size: 17px; }
+  main { display: grid; grid-template-columns: 1fr 380px; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  h2 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  #log { height: 62vh; overflow-y: auto; padding-right: 6px; }
+  .msg { margin: 0 0 10px; }
+  .msg .t { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .msg.person { text-align: right; }
+  .msg.person .b { display: inline-block; background: #e8f1f8; border-radius: 10px 10px 2px 10px; padding: 6px 10px; }
+  .msg.harness .b { display: inline-block; background: #f1f1ee; border-radius: 10px 10px 10px 2px; padding: 6px 10px; white-space: pre-wrap; }
+  form { display: flex; gap: 8px; margin-top: 10px; }
+  input[type=text] { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  .ticket { border-top: 1px solid var(--line); padding: 8px 0; }
+  .ticket:first-of-type { border-top: 0; }
+  .id { font-weight: 600; }
+  .tag { font-size: 12px; color: var(--muted); }
+  .waiting { color: var(--warn); font-weight: 600; }
+  .inc { border-top: 1px solid var(--line); padding: 8px 0; font-size: 14px; }
+  .inc .s { color: var(--muted); font-size: 13px; }
+  .hint { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header><b>on-call harness</b><span class="tag">值班窗口</span><span id="clock" class="tag"></span></header>
+<main>
+  <section>
+    <h2>对话</h2>
+    <div id="log"></div>
+    <form id="form">
+      <input type="text" id="text" placeholder="问现在的情况、查某个服务的历史、让它停下或重查、标记误报…" autocomplete="off">
+      <button type="submit">发送</button>
+    </form>
+    <div class="hint">例子：t003 现在怎么样 · payment 最近出过什么事 · 看一下 cart 最近 10 分钟 · t003 是误报，别管了</div>
+  </section>
+  <section>
+    <h2>等人处理</h2>
+    <div id="waiting" class="hint">没有</div>
+    <h2 style="margin-top:14px">开着的工单</h2>
+    <div id="open" class="hint">没有</div>
+    <h2 style="margin-top:14px">最近的事故记录</h2>
+    <div id="incidents" class="hint">没有</div>
+  </section>
+</main>
+<script>
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let lastCount = -1;
+async function refresh() {
+  const r = await fetch('/state'); const s = await r.json();
+  document.getElementById('clock').textContent = s.clock ? '时钟 ' + s.clock + ' UTC' : '';
+  const log = document.getElementById('log');
+  if (s.conversation.length !== lastCount) {
+    log.innerHTML = s.conversation.map(m =>
+      `<div class="msg ${m.who === 'harness' ? 'harness' : 'person'}"><span class="t">${esc(m.time)} ${esc(m.who)}</span><div class="b">${esc(m.text)}</div></div>`).join('');
+    log.scrollTop = log.scrollHeight; lastCount = s.conversation.length;
+  }
+  document.getElementById('waiting').innerHTML = s.waiting.length ? s.waiting.map(id => `<div class="waiting">${esc(id)} 需要你的消息才会继续</div>`).join('') : '<span class="hint">没有</span>';
+  document.getElementById('open').innerHTML = s.open.length ? s.open.map(t =>
+    `<div class="ticket"><span class="id">${esc(t.id)}</span> <span class="tag">${esc(t.opened)} · ${esc(t.minutes_ago)} 分钟前 · 最近一局 ${esc(t.latest_report)}</span><br>` +
+    (t.request ? `请求：${esc(t.request)}<br>` : `${esc(t.services.join(', '))} · ${t.alerts} 条告警，恢复 ${esc(t.alerts_recovered)}<br>`) +
+    `诊断：${esc(t.diagnosis || '—')}${t.conclusion === 'agreed' ? '（复查一致）' : t.conclusion === 'preliminary' ? '（初步判断）' : ''}</div>`).join('') : '<span class="hint">没有</span>';
+  document.getElementById('incidents').innerHTML = s.incidents.length ? s.incidents.map(i =>
+    `<div class="inc"><span class="id">${esc(i.id)}</span> ${esc(i.diagnosis || '—')}${i.fault_type ? ' (' + esc(i.fault_type) + ')' : ''}${i.agreed ? '（复查一致）' : ''} <span class="s">${esc(i.ended)} · ${esc(i.state)}</span><br><span class="s">${esc(i.summary || i.services.join(', '))}</span></div>`).join('') : '<span class="hint">没有</span>';
+}
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const box = document.getElementById('text'); const text = box.value.trim(); if (!text) return;
+  box.value = '';
+  await fetch('/send', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({author: 'oncall', text})});
+  refresh();
+});
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>
